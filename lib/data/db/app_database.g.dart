@@ -2600,6 +2600,943 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
   }
 }
 
+class $HabitVersionsTable extends HabitVersions
+    with TableInfo<$HabitVersionsTable, HabitVersionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HabitVersionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      clientDefault: () => uuidGen.v4());
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      clientDefault: () => DateTime.now().toUtc());
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      clientDefault: () => DateTime.now().toUtc());
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _habitIdMeta =
+      const VerificationMeta('habitId');
+  @override
+  late final GeneratedColumn<String> habitId = GeneratedColumn<String>(
+      'habit_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('REFERENCES habits (id)'));
+  static const VerificationMeta _effectiveFromMeta =
+      const VerificationMeta('effectiveFrom');
+  @override
+  late final GeneratedColumn<String> effectiveFrom = GeneratedColumn<String>(
+      'effective_from', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  late final GeneratedColumnWithTypeConverter<FrequencyType, String>
+      frequencyType = GeneratedColumn<String>(
+              'frequency_type', aliasedName, false,
+              type: DriftSqlType.string, requiredDuringInsert: true)
+          .withConverter<FrequencyType>(
+              $HabitVersionsTable.$converterfrequencyType);
+  static const VerificationMeta _targetCountMeta =
+      const VerificationMeta('targetCount');
+  @override
+  late final GeneratedColumn<int> targetCount = GeneratedColumn<int>(
+      'target_count', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _weekdaysMeta =
+      const VerificationMeta('weekdays');
+  @override
+  late final GeneratedColumn<String> weekdays = GeneratedColumn<String>(
+      'weekdays', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _intervalDaysMeta =
+      const VerificationMeta('intervalDays');
+  @override
+  late final GeneratedColumn<int> intervalDays = GeneratedColumn<int>(
+      'interval_days', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        createdAt,
+        updatedAt,
+        deletedAt,
+        habitId,
+        effectiveFrom,
+        frequencyType,
+        targetCount,
+        weekdays,
+        intervalDays
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'habit_versions';
+  @override
+  VerificationContext validateIntegrity(Insertable<HabitVersionRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
+    if (data.containsKey('habit_id')) {
+      context.handle(_habitIdMeta,
+          habitId.isAcceptableOrUnknown(data['habit_id']!, _habitIdMeta));
+    } else if (isInserting) {
+      context.missing(_habitIdMeta);
+    }
+    if (data.containsKey('effective_from')) {
+      context.handle(
+          _effectiveFromMeta,
+          effectiveFrom.isAcceptableOrUnknown(
+              data['effective_from']!, _effectiveFromMeta));
+    } else if (isInserting) {
+      context.missing(_effectiveFromMeta);
+    }
+    if (data.containsKey('target_count')) {
+      context.handle(
+          _targetCountMeta,
+          targetCount.isAcceptableOrUnknown(
+              data['target_count']!, _targetCountMeta));
+    } else if (isInserting) {
+      context.missing(_targetCountMeta);
+    }
+    if (data.containsKey('weekdays')) {
+      context.handle(_weekdaysMeta,
+          weekdays.isAcceptableOrUnknown(data['weekdays']!, _weekdaysMeta));
+    }
+    if (data.containsKey('interval_days')) {
+      context.handle(
+          _intervalDaysMeta,
+          intervalDays.isAcceptableOrUnknown(
+              data['interval_days']!, _intervalDaysMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+        {habitId, effectiveFrom},
+      ];
+  @override
+  HabitVersionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HabitVersionRow(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
+      habitId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}habit_id'])!,
+      effectiveFrom: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}effective_from'])!,
+      frequencyType: $HabitVersionsTable.$converterfrequencyType.fromSql(
+          attachedDatabase.typeMapping.read(
+              DriftSqlType.string, data['${effectivePrefix}frequency_type'])!),
+      targetCount: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}target_count'])!,
+      weekdays: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}weekdays']),
+      intervalDays: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}interval_days']),
+    );
+  }
+
+  @override
+  $HabitVersionsTable createAlias(String alias) {
+    return $HabitVersionsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<FrequencyType, String, String>
+      $converterfrequencyType =
+      const EnumNameConverter<FrequencyType>(FrequencyType.values);
+}
+
+class HabitVersionRow extends DataClass implements Insertable<HabitVersionRow> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String habitId;
+
+  /// Local calendar date, yyyy-MM-dd.
+  final String effectiveFrom;
+  final FrequencyType frequencyType;
+  final int targetCount;
+  final String? weekdays;
+  final int? intervalDays;
+  const HabitVersionRow(
+      {required this.id,
+      required this.createdAt,
+      required this.updatedAt,
+      this.deletedAt,
+      required this.habitId,
+      required this.effectiveFrom,
+      required this.frequencyType,
+      required this.targetCount,
+      this.weekdays,
+      this.intervalDays});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['habit_id'] = Variable<String>(habitId);
+    map['effective_from'] = Variable<String>(effectiveFrom);
+    {
+      map['frequency_type'] = Variable<String>(
+          $HabitVersionsTable.$converterfrequencyType.toSql(frequencyType));
+    }
+    map['target_count'] = Variable<int>(targetCount);
+    if (!nullToAbsent || weekdays != null) {
+      map['weekdays'] = Variable<String>(weekdays);
+    }
+    if (!nullToAbsent || intervalDays != null) {
+      map['interval_days'] = Variable<int>(intervalDays);
+    }
+    return map;
+  }
+
+  HabitVersionsCompanion toCompanion(bool nullToAbsent) {
+    return HabitVersionsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      habitId: Value(habitId),
+      effectiveFrom: Value(effectiveFrom),
+      frequencyType: Value(frequencyType),
+      targetCount: Value(targetCount),
+      weekdays: weekdays == null && nullToAbsent
+          ? const Value.absent()
+          : Value(weekdays),
+      intervalDays: intervalDays == null && nullToAbsent
+          ? const Value.absent()
+          : Value(intervalDays),
+    );
+  }
+
+  factory HabitVersionRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HabitVersionRow(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      habitId: serializer.fromJson<String>(json['habitId']),
+      effectiveFrom: serializer.fromJson<String>(json['effectiveFrom']),
+      frequencyType: $HabitVersionsTable.$converterfrequencyType
+          .fromJson(serializer.fromJson<String>(json['frequencyType'])),
+      targetCount: serializer.fromJson<int>(json['targetCount']),
+      weekdays: serializer.fromJson<String?>(json['weekdays']),
+      intervalDays: serializer.fromJson<int?>(json['intervalDays']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'habitId': serializer.toJson<String>(habitId),
+      'effectiveFrom': serializer.toJson<String>(effectiveFrom),
+      'frequencyType': serializer.toJson<String>(
+          $HabitVersionsTable.$converterfrequencyType.toJson(frequencyType)),
+      'targetCount': serializer.toJson<int>(targetCount),
+      'weekdays': serializer.toJson<String?>(weekdays),
+      'intervalDays': serializer.toJson<int?>(intervalDays),
+    };
+  }
+
+  HabitVersionRow copyWith(
+          {String? id,
+          DateTime? createdAt,
+          DateTime? updatedAt,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          String? habitId,
+          String? effectiveFrom,
+          FrequencyType? frequencyType,
+          int? targetCount,
+          Value<String?> weekdays = const Value.absent(),
+          Value<int?> intervalDays = const Value.absent()}) =>
+      HabitVersionRow(
+        id: id ?? this.id,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+        habitId: habitId ?? this.habitId,
+        effectiveFrom: effectiveFrom ?? this.effectiveFrom,
+        frequencyType: frequencyType ?? this.frequencyType,
+        targetCount: targetCount ?? this.targetCount,
+        weekdays: weekdays.present ? weekdays.value : this.weekdays,
+        intervalDays:
+            intervalDays.present ? intervalDays.value : this.intervalDays,
+      );
+  HabitVersionRow copyWithCompanion(HabitVersionsCompanion data) {
+    return HabitVersionRow(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      habitId: data.habitId.present ? data.habitId.value : this.habitId,
+      effectiveFrom: data.effectiveFrom.present
+          ? data.effectiveFrom.value
+          : this.effectiveFrom,
+      frequencyType: data.frequencyType.present
+          ? data.frequencyType.value
+          : this.frequencyType,
+      targetCount:
+          data.targetCount.present ? data.targetCount.value : this.targetCount,
+      weekdays: data.weekdays.present ? data.weekdays.value : this.weekdays,
+      intervalDays: data.intervalDays.present
+          ? data.intervalDays.value
+          : this.intervalDays,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HabitVersionRow(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('habitId: $habitId, ')
+          ..write('effectiveFrom: $effectiveFrom, ')
+          ..write('frequencyType: $frequencyType, ')
+          ..write('targetCount: $targetCount, ')
+          ..write('weekdays: $weekdays, ')
+          ..write('intervalDays: $intervalDays')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, createdAt, updatedAt, deletedAt, habitId,
+      effectiveFrom, frequencyType, targetCount, weekdays, intervalDays);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HabitVersionRow &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.habitId == this.habitId &&
+          other.effectiveFrom == this.effectiveFrom &&
+          other.frequencyType == this.frequencyType &&
+          other.targetCount == this.targetCount &&
+          other.weekdays == this.weekdays &&
+          other.intervalDays == this.intervalDays);
+}
+
+class HabitVersionsCompanion extends UpdateCompanion<HabitVersionRow> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> habitId;
+  final Value<String> effectiveFrom;
+  final Value<FrequencyType> frequencyType;
+  final Value<int> targetCount;
+  final Value<String?> weekdays;
+  final Value<int?> intervalDays;
+  final Value<int> rowid;
+  const HabitVersionsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.habitId = const Value.absent(),
+    this.effectiveFrom = const Value.absent(),
+    this.frequencyType = const Value.absent(),
+    this.targetCount = const Value.absent(),
+    this.weekdays = const Value.absent(),
+    this.intervalDays = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  HabitVersionsCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String habitId,
+    required String effectiveFrom,
+    required FrequencyType frequencyType,
+    required int targetCount,
+    this.weekdays = const Value.absent(),
+    this.intervalDays = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : habitId = Value(habitId),
+        effectiveFrom = Value(effectiveFrom),
+        frequencyType = Value(frequencyType),
+        targetCount = Value(targetCount);
+  static Insertable<HabitVersionRow> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? habitId,
+    Expression<String>? effectiveFrom,
+    Expression<String>? frequencyType,
+    Expression<int>? targetCount,
+    Expression<String>? weekdays,
+    Expression<int>? intervalDays,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (habitId != null) 'habit_id': habitId,
+      if (effectiveFrom != null) 'effective_from': effectiveFrom,
+      if (frequencyType != null) 'frequency_type': frequencyType,
+      if (targetCount != null) 'target_count': targetCount,
+      if (weekdays != null) 'weekdays': weekdays,
+      if (intervalDays != null) 'interval_days': intervalDays,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  HabitVersionsCompanion copyWith(
+      {Value<String>? id,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<DateTime?>? deletedAt,
+      Value<String>? habitId,
+      Value<String>? effectiveFrom,
+      Value<FrequencyType>? frequencyType,
+      Value<int>? targetCount,
+      Value<String?>? weekdays,
+      Value<int?>? intervalDays,
+      Value<int>? rowid}) {
+    return HabitVersionsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      habitId: habitId ?? this.habitId,
+      effectiveFrom: effectiveFrom ?? this.effectiveFrom,
+      frequencyType: frequencyType ?? this.frequencyType,
+      targetCount: targetCount ?? this.targetCount,
+      weekdays: weekdays ?? this.weekdays,
+      intervalDays: intervalDays ?? this.intervalDays,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (habitId.present) {
+      map['habit_id'] = Variable<String>(habitId.value);
+    }
+    if (effectiveFrom.present) {
+      map['effective_from'] = Variable<String>(effectiveFrom.value);
+    }
+    if (frequencyType.present) {
+      map['frequency_type'] = Variable<String>($HabitVersionsTable
+          .$converterfrequencyType
+          .toSql(frequencyType.value));
+    }
+    if (targetCount.present) {
+      map['target_count'] = Variable<int>(targetCount.value);
+    }
+    if (weekdays.present) {
+      map['weekdays'] = Variable<String>(weekdays.value);
+    }
+    if (intervalDays.present) {
+      map['interval_days'] = Variable<int>(intervalDays.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HabitVersionsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('habitId: $habitId, ')
+          ..write('effectiveFrom: $effectiveFrom, ')
+          ..write('frequencyType: $frequencyType, ')
+          ..write('targetCount: $targetCount, ')
+          ..write('weekdays: $weekdays, ')
+          ..write('intervalDays: $intervalDays, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AttributeWeightVersionsTable extends AttributeWeightVersions
+    with TableInfo<$AttributeWeightVersionsTable, AttributeWeightVersionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AttributeWeightVersionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      clientDefault: () => uuidGen.v4());
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      clientDefault: () => DateTime.now().toUtc());
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      clientDefault: () => DateTime.now().toUtc());
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _attributeIdMeta =
+      const VerificationMeta('attributeId');
+  @override
+  late final GeneratedColumn<String> attributeId = GeneratedColumn<String>(
+      'attribute_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('REFERENCES attributes (id)'));
+  static const VerificationMeta _effectiveFromMeta =
+      const VerificationMeta('effectiveFrom');
+  @override
+  late final GeneratedColumn<String> effectiveFrom = GeneratedColumn<String>(
+      'effective_from', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _weightMeta = const VerificationMeta('weight');
+  @override
+  late final GeneratedColumn<double> weight = GeneratedColumn<double>(
+      'weight', aliasedName, false,
+      type: DriftSqlType.double, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [id, createdAt, updatedAt, deletedAt, attributeId, effectiveFrom, weight];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'attribute_weight_versions';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<AttributeWeightVersionRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
+    if (data.containsKey('attribute_id')) {
+      context.handle(
+          _attributeIdMeta,
+          attributeId.isAcceptableOrUnknown(
+              data['attribute_id']!, _attributeIdMeta));
+    } else if (isInserting) {
+      context.missing(_attributeIdMeta);
+    }
+    if (data.containsKey('effective_from')) {
+      context.handle(
+          _effectiveFromMeta,
+          effectiveFrom.isAcceptableOrUnknown(
+              data['effective_from']!, _effectiveFromMeta));
+    } else if (isInserting) {
+      context.missing(_effectiveFromMeta);
+    }
+    if (data.containsKey('weight')) {
+      context.handle(_weightMeta,
+          weight.isAcceptableOrUnknown(data['weight']!, _weightMeta));
+    } else if (isInserting) {
+      context.missing(_weightMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+        {attributeId, effectiveFrom},
+      ];
+  @override
+  AttributeWeightVersionRow map(Map<String, dynamic> data,
+      {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AttributeWeightVersionRow(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
+      attributeId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}attribute_id'])!,
+      effectiveFrom: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}effective_from'])!,
+      weight: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}weight'])!,
+    );
+  }
+
+  @override
+  $AttributeWeightVersionsTable createAlias(String alias) {
+    return $AttributeWeightVersionsTable(attachedDatabase, alias);
+  }
+}
+
+class AttributeWeightVersionRow extends DataClass
+    implements Insertable<AttributeWeightVersionRow> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String attributeId;
+
+  /// Local calendar date, yyyy-MM-dd.
+  final String effectiveFrom;
+  final double weight;
+  const AttributeWeightVersionRow(
+      {required this.id,
+      required this.createdAt,
+      required this.updatedAt,
+      this.deletedAt,
+      required this.attributeId,
+      required this.effectiveFrom,
+      required this.weight});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['attribute_id'] = Variable<String>(attributeId);
+    map['effective_from'] = Variable<String>(effectiveFrom);
+    map['weight'] = Variable<double>(weight);
+    return map;
+  }
+
+  AttributeWeightVersionsCompanion toCompanion(bool nullToAbsent) {
+    return AttributeWeightVersionsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      attributeId: Value(attributeId),
+      effectiveFrom: Value(effectiveFrom),
+      weight: Value(weight),
+    );
+  }
+
+  factory AttributeWeightVersionRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AttributeWeightVersionRow(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      attributeId: serializer.fromJson<String>(json['attributeId']),
+      effectiveFrom: serializer.fromJson<String>(json['effectiveFrom']),
+      weight: serializer.fromJson<double>(json['weight']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'attributeId': serializer.toJson<String>(attributeId),
+      'effectiveFrom': serializer.toJson<String>(effectiveFrom),
+      'weight': serializer.toJson<double>(weight),
+    };
+  }
+
+  AttributeWeightVersionRow copyWith(
+          {String? id,
+          DateTime? createdAt,
+          DateTime? updatedAt,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          String? attributeId,
+          String? effectiveFrom,
+          double? weight}) =>
+      AttributeWeightVersionRow(
+        id: id ?? this.id,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+        attributeId: attributeId ?? this.attributeId,
+        effectiveFrom: effectiveFrom ?? this.effectiveFrom,
+        weight: weight ?? this.weight,
+      );
+  AttributeWeightVersionRow copyWithCompanion(
+      AttributeWeightVersionsCompanion data) {
+    return AttributeWeightVersionRow(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      attributeId:
+          data.attributeId.present ? data.attributeId.value : this.attributeId,
+      effectiveFrom: data.effectiveFrom.present
+          ? data.effectiveFrom.value
+          : this.effectiveFrom,
+      weight: data.weight.present ? data.weight.value : this.weight,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AttributeWeightVersionRow(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('attributeId: $attributeId, ')
+          ..write('effectiveFrom: $effectiveFrom, ')
+          ..write('weight: $weight')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id, createdAt, updatedAt, deletedAt, attributeId, effectiveFrom, weight);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AttributeWeightVersionRow &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.attributeId == this.attributeId &&
+          other.effectiveFrom == this.effectiveFrom &&
+          other.weight == this.weight);
+}
+
+class AttributeWeightVersionsCompanion
+    extends UpdateCompanion<AttributeWeightVersionRow> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> attributeId;
+  final Value<String> effectiveFrom;
+  final Value<double> weight;
+  final Value<int> rowid;
+  const AttributeWeightVersionsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.attributeId = const Value.absent(),
+    this.effectiveFrom = const Value.absent(),
+    this.weight = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AttributeWeightVersionsCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String attributeId,
+    required String effectiveFrom,
+    required double weight,
+    this.rowid = const Value.absent(),
+  })  : attributeId = Value(attributeId),
+        effectiveFrom = Value(effectiveFrom),
+        weight = Value(weight);
+  static Insertable<AttributeWeightVersionRow> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? attributeId,
+    Expression<String>? effectiveFrom,
+    Expression<double>? weight,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (attributeId != null) 'attribute_id': attributeId,
+      if (effectiveFrom != null) 'effective_from': effectiveFrom,
+      if (weight != null) 'weight': weight,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AttributeWeightVersionsCompanion copyWith(
+      {Value<String>? id,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<DateTime?>? deletedAt,
+      Value<String>? attributeId,
+      Value<String>? effectiveFrom,
+      Value<double>? weight,
+      Value<int>? rowid}) {
+    return AttributeWeightVersionsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      attributeId: attributeId ?? this.attributeId,
+      effectiveFrom: effectiveFrom ?? this.effectiveFrom,
+      weight: weight ?? this.weight,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (attributeId.present) {
+      map['attribute_id'] = Variable<String>(attributeId.value);
+    }
+    if (effectiveFrom.present) {
+      map['effective_from'] = Variable<String>(effectiveFrom.value);
+    }
+    if (weight.present) {
+      map['weight'] = Variable<double>(weight.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AttributeWeightVersionsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('attributeId: $attributeId, ')
+          ..write('effectiveFrom: $effectiveFrom, ')
+          ..write('weight: $weight, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2610,6 +3547,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $HabitCompletionsTable habitCompletions =
       $HabitCompletionsTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
+  late final $HabitVersionsTable habitVersions = $HabitVersionsTable(this);
+  late final $AttributeWeightVersionsTable attributeWeightVersions =
+      $AttributeWeightVersionsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2620,7 +3560,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         activities,
         habits,
         habitCompletions,
-        appSettings
+        appSettings,
+        habitVersions,
+        attributeWeightVersions
       ];
 }
 
@@ -2976,6 +3918,24 @@ final class $$AttributesTableReferences
     return ProcessedTableManager(
         manager.$state.copyWith(prefetchedData: cache));
   }
+
+  static MultiTypedResultKey<$AttributeWeightVersionsTable,
+      List<AttributeWeightVersionRow>> _attributeWeightVersionsRefsTable(
+          _$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.attributeWeightVersions,
+          aliasName: 'attributes__id__attribute_weight_versions__attribute_id');
+
+  $$AttributeWeightVersionsTableProcessedTableManager
+      get attributeWeightVersionsRefs {
+    final manager = $$AttributeWeightVersionsTableTableManager(
+            $_db, $_db.attributeWeightVersions)
+        .filter((f) => f.attributeId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache =
+        $_typedResult.readTableOrNull(_attributeWeightVersionsRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
 }
 
 class $$AttributesTableFilterComposer
@@ -3049,6 +4009,29 @@ class $$AttributesTableFilterComposer
               $removeJoinBuilderFromRootComposer:
                   $removeJoinBuilderFromRootComposer,
             ));
+    return f(composer);
+  }
+
+  Expression<bool> attributeWeightVersionsRefs(
+      Expression<bool> Function($$AttributeWeightVersionsTableFilterComposer f)
+          f) {
+    final $$AttributeWeightVersionsTableFilterComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.attributeWeightVersions,
+            getReferencedColumn: (t) => t.attributeId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$AttributeWeightVersionsTableFilterComposer(
+                  $db: $db,
+                  $table: $db.attributeWeightVersions,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
     return f(composer);
   }
 }
@@ -3180,6 +4163,29 @@ class $$AttributesTableAnnotationComposer
             ));
     return f(composer);
   }
+
+  Expression<T> attributeWeightVersionsRefs<T extends Object>(
+      Expression<T> Function($$AttributeWeightVersionsTableAnnotationComposer a)
+          f) {
+    final $$AttributeWeightVersionsTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.attributeWeightVersions,
+            getReferencedColumn: (t) => t.attributeId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$AttributeWeightVersionsTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.attributeWeightVersions,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
 }
 
 class $$AttributesTableTableManager extends RootTableManager<
@@ -3193,7 +4199,10 @@ class $$AttributesTableTableManager extends RootTableManager<
     $$AttributesTableUpdateCompanionBuilder,
     (AttributeRow, $$AttributesTableReferences),
     AttributeRow,
-    PrefetchHooks Function({bool characterId, bool activitiesRefs})> {
+    PrefetchHooks Function(
+        {bool characterId,
+        bool activitiesRefs,
+        bool attributeWeightVersionsRefs})> {
   $$AttributesTableTableManager(_$AppDatabase db, $AttributesTable table)
       : super(TableManagerState(
           db: db,
@@ -3259,10 +4268,15 @@ class $$AttributesTableTableManager extends RootTableManager<
                   ))
               .toList(),
           prefetchHooksCallback: (
-              {characterId = false, activitiesRefs = false}) {
+              {characterId = false,
+              activitiesRefs = false,
+              attributeWeightVersionsRefs = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [if (activitiesRefs) db.activities],
+              explicitlyWatchedTables: [
+                if (activitiesRefs) db.activities,
+                if (attributeWeightVersionsRefs) db.attributeWeightVersions
+              ],
               addJoins: <
                   T extends TableManagerState<
                       dynamic,
@@ -3302,6 +4316,21 @@ class $$AttributesTableTableManager extends RootTableManager<
                                 .activitiesRefs,
                         currentColumn: 'id',
                         referencedColumn: 'attribute_id',
+                        typedResults: items),
+                  if (attributeWeightVersionsRefs)
+                    await $_getPrefetchedDataByColumns<
+                            AttributeRow,
+                            $AttributesTable,
+                            AttributeWeightVersionRow,
+                            $AttributeWeightVersionsTable>(
+                        currentTable: table,
+                        referencedTable: $$AttributesTableReferences
+                            ._attributeWeightVersionsRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$AttributesTableReferences(db, table, p0)
+                                .attributeWeightVersionsRefs,
+                        currentColumn: 'id',
+                        referencedColumn: 'attribute_id',
                         typedResults: items)
                 ];
               },
@@ -3321,7 +4350,10 @@ typedef $$AttributesTableProcessedTableManager = ProcessedTableManager<
     $$AttributesTableUpdateCompanionBuilder,
     (AttributeRow, $$AttributesTableReferences),
     AttributeRow,
-    PrefetchHooks Function({bool characterId, bool activitiesRefs})>;
+    PrefetchHooks Function(
+        {bool characterId,
+        bool activitiesRefs,
+        bool attributeWeightVersionsRefs})>;
 typedef $$ActivitiesTableCreateCompanionBuilder = ActivitiesCompanion Function({
   Value<String> id,
   Value<DateTime> createdAt,
@@ -3755,6 +4787,20 @@ final class $$HabitsTableReferences
     return ProcessedTableManager(
         manager.$state.copyWith(prefetchedData: cache));
   }
+
+  static MultiTypedResultKey<$HabitVersionsTable, List<HabitVersionRow>>
+      _habitVersionsRefsTable(_$AppDatabase db) =>
+          MultiTypedResultKey.fromTable(db.habitVersions,
+              aliasName: 'habits__id__habit_versions__habit_id');
+
+  $$HabitVersionsTableProcessedTableManager get habitVersionsRefs {
+    final manager = $$HabitVersionsTableTableManager($_db, $_db.habitVersions)
+        .filter((f) => f.habitId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_habitVersionsRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
 }
 
 class $$HabitsTableFilterComposer
@@ -3831,6 +4877,27 @@ class $$HabitsTableFilterComposer
             $$HabitCompletionsTableFilterComposer(
               $db: $db,
               $table: $db.habitCompletions,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<bool> habitVersionsRefs(
+      Expression<bool> Function($$HabitVersionsTableFilterComposer f) f) {
+    final $$HabitVersionsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.habitVersions,
+        getReferencedColumn: (t) => t.habitId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$HabitVersionsTableFilterComposer(
+              $db: $db,
+              $table: $db.habitVersions,
               $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
               joinBuilder: joinBuilder,
               $removeJoinBuilderFromRootComposer:
@@ -3982,6 +5049,27 @@ class $$HabitsTableAnnotationComposer
             ));
     return f(composer);
   }
+
+  Expression<T> habitVersionsRefs<T extends Object>(
+      Expression<T> Function($$HabitVersionsTableAnnotationComposer a) f) {
+    final $$HabitVersionsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.habitVersions,
+        getReferencedColumn: (t) => t.habitId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$HabitVersionsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.habitVersions,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
 }
 
 class $$HabitsTableTableManager extends RootTableManager<
@@ -3995,7 +5083,8 @@ class $$HabitsTableTableManager extends RootTableManager<
     $$HabitsTableUpdateCompanionBuilder,
     (HabitRow, $$HabitsTableReferences),
     HabitRow,
-    PrefetchHooks Function({bool activityId, bool habitCompletionsRefs})> {
+    PrefetchHooks Function(
+        {bool activityId, bool habitCompletionsRefs, bool habitVersionsRefs})> {
   $$HabitsTableTableManager(_$AppDatabase db, $HabitsTable table)
       : super(TableManagerState(
           db: db,
@@ -4069,11 +5158,14 @@ class $$HabitsTableTableManager extends RootTableManager<
                   ))
               .toList(),
           prefetchHooksCallback: (
-              {activityId = false, habitCompletionsRefs = false}) {
+              {activityId = false,
+              habitCompletionsRefs = false,
+              habitVersionsRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [
-                if (habitCompletionsRefs) db.habitCompletions
+                if (habitCompletionsRefs) db.habitCompletions,
+                if (habitVersionsRefs) db.habitVersions
               ],
               addJoins: <
                   T extends TableManagerState<
@@ -4114,6 +5206,18 @@ class $$HabitsTableTableManager extends RootTableManager<
                                 .habitCompletionsRefs,
                         currentColumn: 'id',
                         referencedColumn: 'habit_id',
+                        typedResults: items),
+                  if (habitVersionsRefs)
+                    await $_getPrefetchedDataByColumns<HabitRow, $HabitsTable,
+                            HabitVersionRow, $HabitVersionsTable>(
+                        currentTable: table,
+                        referencedTable:
+                            $$HabitsTableReferences._habitVersionsRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$HabitsTableReferences(db, table, p0)
+                                .habitVersionsRefs,
+                        currentColumn: 'id',
+                        referencedColumn: 'habit_id',
                         typedResults: items)
                 ];
               },
@@ -4133,7 +5237,8 @@ typedef $$HabitsTableProcessedTableManager = ProcessedTableManager<
     $$HabitsTableUpdateCompanionBuilder,
     (HabitRow, $$HabitsTableReferences),
     HabitRow,
-    PrefetchHooks Function({bool activityId, bool habitCompletionsRefs})>;
+    PrefetchHooks Function(
+        {bool activityId, bool habitCompletionsRefs, bool habitVersionsRefs})>;
 typedef $$HabitCompletionsTableCreateCompanionBuilder
     = HabitCompletionsCompanion Function({
   Value<String> id,
@@ -4635,6 +5740,675 @@ typedef $$AppSettingsTableProcessedTableManager = ProcessedTableManager<
     ),
     AppSettingRow,
     PrefetchHooks Function()>;
+typedef $$HabitVersionsTableCreateCompanionBuilder = HabitVersionsCompanion
+    Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  required String habitId,
+  required String effectiveFrom,
+  required FrequencyType frequencyType,
+  required int targetCount,
+  Value<String?> weekdays,
+  Value<int?> intervalDays,
+  Value<int> rowid,
+});
+typedef $$HabitVersionsTableUpdateCompanionBuilder = HabitVersionsCompanion
+    Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String> habitId,
+  Value<String> effectiveFrom,
+  Value<FrequencyType> frequencyType,
+  Value<int> targetCount,
+  Value<String?> weekdays,
+  Value<int?> intervalDays,
+  Value<int> rowid,
+});
+
+final class $$HabitVersionsTableReferences extends BaseReferences<_$AppDatabase,
+    $HabitVersionsTable, HabitVersionRow> {
+  $$HabitVersionsTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $HabitsTable _habitIdTable(_$AppDatabase db) =>
+      db.habits.createAlias('habit_versions__habit_id__habits__id');
+
+  $$HabitsTableProcessedTableManager get habitId {
+    final $_column = $_itemColumn<String>('habit_id')!;
+
+    final manager = $$HabitsTableTableManager($_db, $_db.habits)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_habitIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$HabitVersionsTableFilterComposer
+    extends Composer<_$AppDatabase, $HabitVersionsTable> {
+  $$HabitVersionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get effectiveFrom => $composableBuilder(
+      column: $table.effectiveFrom, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<FrequencyType, FrequencyType, String>
+      get frequencyType => $composableBuilder(
+          column: $table.frequencyType,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<int> get targetCount => $composableBuilder(
+      column: $table.targetCount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get weekdays => $composableBuilder(
+      column: $table.weekdays, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get intervalDays => $composableBuilder(
+      column: $table.intervalDays, builder: (column) => ColumnFilters(column));
+
+  $$HabitsTableFilterComposer get habitId {
+    final $$HabitsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.habitId,
+        referencedTable: $db.habits,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$HabitsTableFilterComposer(
+              $db: $db,
+              $table: $db.habits,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$HabitVersionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $HabitVersionsTable> {
+  $$HabitVersionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get effectiveFrom => $composableBuilder(
+      column: $table.effectiveFrom,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get frequencyType => $composableBuilder(
+      column: $table.frequencyType,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get targetCount => $composableBuilder(
+      column: $table.targetCount, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get weekdays => $composableBuilder(
+      column: $table.weekdays, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get intervalDays => $composableBuilder(
+      column: $table.intervalDays,
+      builder: (column) => ColumnOrderings(column));
+
+  $$HabitsTableOrderingComposer get habitId {
+    final $$HabitsTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.habitId,
+        referencedTable: $db.habits,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$HabitsTableOrderingComposer(
+              $db: $db,
+              $table: $db.habits,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$HabitVersionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HabitVersionsTable> {
+  $$HabitVersionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get effectiveFrom => $composableBuilder(
+      column: $table.effectiveFrom, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<FrequencyType, String> get frequencyType =>
+      $composableBuilder(
+          column: $table.frequencyType, builder: (column) => column);
+
+  GeneratedColumn<int> get targetCount => $composableBuilder(
+      column: $table.targetCount, builder: (column) => column);
+
+  GeneratedColumn<String> get weekdays =>
+      $composableBuilder(column: $table.weekdays, builder: (column) => column);
+
+  GeneratedColumn<int> get intervalDays => $composableBuilder(
+      column: $table.intervalDays, builder: (column) => column);
+
+  $$HabitsTableAnnotationComposer get habitId {
+    final $$HabitsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.habitId,
+        referencedTable: $db.habits,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$HabitsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.habits,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$HabitVersionsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $HabitVersionsTable,
+    HabitVersionRow,
+    $$HabitVersionsTableFilterComposer,
+    $$HabitVersionsTableOrderingComposer,
+    $$HabitVersionsTableAnnotationComposer,
+    $$HabitVersionsTableCreateCompanionBuilder,
+    $$HabitVersionsTableUpdateCompanionBuilder,
+    (HabitVersionRow, $$HabitVersionsTableReferences),
+    HabitVersionRow,
+    PrefetchHooks Function({bool habitId})> {
+  $$HabitVersionsTableTableManager(_$AppDatabase db, $HabitVersionsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HabitVersionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HabitVersionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HabitVersionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<String> habitId = const Value.absent(),
+            Value<String> effectiveFrom = const Value.absent(),
+            Value<FrequencyType> frequencyType = const Value.absent(),
+            Value<int> targetCount = const Value.absent(),
+            Value<String?> weekdays = const Value.absent(),
+            Value<int?> intervalDays = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              HabitVersionsCompanion(
+            id: id,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            habitId: habitId,
+            effectiveFrom: effectiveFrom,
+            frequencyType: frequencyType,
+            targetCount: targetCount,
+            weekdays: weekdays,
+            intervalDays: intervalDays,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            required String habitId,
+            required String effectiveFrom,
+            required FrequencyType frequencyType,
+            required int targetCount,
+            Value<String?> weekdays = const Value.absent(),
+            Value<int?> intervalDays = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              HabitVersionsCompanion.insert(
+            id: id,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            habitId: habitId,
+            effectiveFrom: effectiveFrom,
+            frequencyType: frequencyType,
+            targetCount: targetCount,
+            weekdays: weekdays,
+            intervalDays: intervalDays,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$HabitVersionsTable, HabitVersionRow>(table),
+                    $$HabitVersionsTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({habitId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (habitId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.habitId,
+                    referencedTable:
+                        $$HabitVersionsTableReferences._habitIdTable(db),
+                    referencedColumn:
+                        $$HabitVersionsTableReferences._habitIdTable(db).id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$HabitVersionsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $HabitVersionsTable,
+    HabitVersionRow,
+    $$HabitVersionsTableFilterComposer,
+    $$HabitVersionsTableOrderingComposer,
+    $$HabitVersionsTableAnnotationComposer,
+    $$HabitVersionsTableCreateCompanionBuilder,
+    $$HabitVersionsTableUpdateCompanionBuilder,
+    (HabitVersionRow, $$HabitVersionsTableReferences),
+    HabitVersionRow,
+    PrefetchHooks Function({bool habitId})>;
+typedef $$AttributeWeightVersionsTableCreateCompanionBuilder
+    = AttributeWeightVersionsCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  required String attributeId,
+  required String effectiveFrom,
+  required double weight,
+  Value<int> rowid,
+});
+typedef $$AttributeWeightVersionsTableUpdateCompanionBuilder
+    = AttributeWeightVersionsCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String> attributeId,
+  Value<String> effectiveFrom,
+  Value<double> weight,
+  Value<int> rowid,
+});
+
+final class $$AttributeWeightVersionsTableReferences extends BaseReferences<
+    _$AppDatabase, $AttributeWeightVersionsTable, AttributeWeightVersionRow> {
+  $$AttributeWeightVersionsTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $AttributesTable _attributeIdTable(_$AppDatabase db) => db.attributes
+      .createAlias('attribute_weight_versions__attribute_id__attributes__id');
+
+  $$AttributesTableProcessedTableManager get attributeId {
+    final $_column = $_itemColumn<String>('attribute_id')!;
+
+    final manager = $$AttributesTableTableManager($_db, $_db.attributes)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_attributeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$AttributeWeightVersionsTableFilterComposer
+    extends Composer<_$AppDatabase, $AttributeWeightVersionsTable> {
+  $$AttributeWeightVersionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get effectiveFrom => $composableBuilder(
+      column: $table.effectiveFrom, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get weight => $composableBuilder(
+      column: $table.weight, builder: (column) => ColumnFilters(column));
+
+  $$AttributesTableFilterComposer get attributeId {
+    final $$AttributesTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.attributeId,
+        referencedTable: $db.attributes,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$AttributesTableFilterComposer(
+              $db: $db,
+              $table: $db.attributes,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$AttributeWeightVersionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AttributeWeightVersionsTable> {
+  $$AttributeWeightVersionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get effectiveFrom => $composableBuilder(
+      column: $table.effectiveFrom,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get weight => $composableBuilder(
+      column: $table.weight, builder: (column) => ColumnOrderings(column));
+
+  $$AttributesTableOrderingComposer get attributeId {
+    final $$AttributesTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.attributeId,
+        referencedTable: $db.attributes,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$AttributesTableOrderingComposer(
+              $db: $db,
+              $table: $db.attributes,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$AttributeWeightVersionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AttributeWeightVersionsTable> {
+  $$AttributeWeightVersionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get effectiveFrom => $composableBuilder(
+      column: $table.effectiveFrom, builder: (column) => column);
+
+  GeneratedColumn<double> get weight =>
+      $composableBuilder(column: $table.weight, builder: (column) => column);
+
+  $$AttributesTableAnnotationComposer get attributeId {
+    final $$AttributesTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.attributeId,
+        referencedTable: $db.attributes,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$AttributesTableAnnotationComposer(
+              $db: $db,
+              $table: $db.attributes,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$AttributeWeightVersionsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $AttributeWeightVersionsTable,
+    AttributeWeightVersionRow,
+    $$AttributeWeightVersionsTableFilterComposer,
+    $$AttributeWeightVersionsTableOrderingComposer,
+    $$AttributeWeightVersionsTableAnnotationComposer,
+    $$AttributeWeightVersionsTableCreateCompanionBuilder,
+    $$AttributeWeightVersionsTableUpdateCompanionBuilder,
+    (AttributeWeightVersionRow, $$AttributeWeightVersionsTableReferences),
+    AttributeWeightVersionRow,
+    PrefetchHooks Function({bool attributeId})> {
+  $$AttributeWeightVersionsTableTableManager(
+      _$AppDatabase db, $AttributeWeightVersionsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AttributeWeightVersionsTableFilterComposer(
+                  $db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AttributeWeightVersionsTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AttributeWeightVersionsTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<String> attributeId = const Value.absent(),
+            Value<String> effectiveFrom = const Value.absent(),
+            Value<double> weight = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              AttributeWeightVersionsCompanion(
+            id: id,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            attributeId: attributeId,
+            effectiveFrom: effectiveFrom,
+            weight: weight,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            required String attributeId,
+            required String effectiveFrom,
+            required double weight,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              AttributeWeightVersionsCompanion.insert(
+            id: id,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            attributeId: attributeId,
+            effectiveFrom: effectiveFrom,
+            weight: weight,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$AttributeWeightVersionsTable,
+                        AttributeWeightVersionRow>(table),
+                    $$AttributeWeightVersionsTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({attributeId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (attributeId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.attributeId,
+                    referencedTable: $$AttributeWeightVersionsTableReferences
+                        ._attributeIdTable(db),
+                    referencedColumn: $$AttributeWeightVersionsTableReferences
+                        ._attributeIdTable(db)
+                        .id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$AttributeWeightVersionsTableProcessedTableManager
+    = ProcessedTableManager<
+        _$AppDatabase,
+        $AttributeWeightVersionsTable,
+        AttributeWeightVersionRow,
+        $$AttributeWeightVersionsTableFilterComposer,
+        $$AttributeWeightVersionsTableOrderingComposer,
+        $$AttributeWeightVersionsTableAnnotationComposer,
+        $$AttributeWeightVersionsTableCreateCompanionBuilder,
+        $$AttributeWeightVersionsTableUpdateCompanionBuilder,
+        (AttributeWeightVersionRow, $$AttributeWeightVersionsTableReferences),
+        AttributeWeightVersionRow,
+        PrefetchHooks Function({bool attributeId})>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4651,4 +6425,9 @@ class $AppDatabaseManager {
       $$HabitCompletionsTableTableManager(_db, _db.habitCompletions);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
+  $$HabitVersionsTableTableManager get habitVersions =>
+      $$HabitVersionsTableTableManager(_db, _db.habitVersions);
+  $$AttributeWeightVersionsTableTableManager get attributeWeightVersions =>
+      $$AttributeWeightVersionsTableTableManager(
+          _db, _db.attributeWeightVersions);
 }

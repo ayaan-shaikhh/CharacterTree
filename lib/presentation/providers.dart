@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/db/app_database.dart';
 import '../data/repositories/character_repository.dart';
 import '../data/repositories/completion_repository.dart';
+import '../data/repositories/hierarchy_repository.dart';
 
 final databaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase();
@@ -16,5 +17,18 @@ final characterRepositoryProvider =
 final completionRepositoryProvider =
     Provider((ref) => CompletionRepository(ref.watch(databaseProvider)));
 
-final charactersProvider =
-    StreamProvider((ref) => ref.watch(characterRepositoryProvider).watchAll());
+final hierarchyRepositoryProvider =
+    Provider((ref) => HierarchyRepository(ref.watch(databaseProvider)));
+
+final treeProvider =
+    StreamProvider((ref) => ref.watch(hierarchyRepositoryProvider).watchTree());
+
+/// Id of the selected character, attribute or activity.
+class Selection extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void select(String? id) => state = id;
+}
+
+final selectionProvider = NotifierProvider<Selection, String?>(Selection.new);

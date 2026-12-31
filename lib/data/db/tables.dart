@@ -71,3 +71,34 @@ class AppSettings extends Table with SyncColumns {
   TextColumn get key => text().unique()();
   TextColumn get value => text()();
 }
+
+/// A habit's schedule from [effectiveFrom] until the next version.
+@DataClassName('HabitVersionRow')
+class HabitVersions extends Table with SyncColumns {
+  TextColumn get habitId => text().references(Habits, #id)();
+  /// Local calendar date, yyyy-MM-dd.
+  TextColumn get effectiveFrom => text()();
+  TextColumn get frequencyType => textEnum<FrequencyType>()();
+  IntColumn get targetCount => integer()();
+  TextColumn get weekdays => text().nullable()();
+  IntColumn get intervalDays => integer().nullable()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {habitId, effectiveFrom},
+      ];
+}
+
+/// An attribute's weight from [effectiveFrom] until the next version.
+@DataClassName('AttributeWeightVersionRow')
+class AttributeWeightVersions extends Table with SyncColumns {
+  TextColumn get attributeId => text().references(Attributes, #id)();
+  /// Local calendar date, yyyy-MM-dd.
+  TextColumn get effectiveFrom => text()();
+  RealColumn get weight => real()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {attributeId, effectiveFrom},
+      ];
+}
