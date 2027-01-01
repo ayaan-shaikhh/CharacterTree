@@ -22,6 +22,8 @@ class Characters extends Table with SyncColumns {
   TextColumn get description => text().withDefault(const Constant(''))();
   TextColumn get icon => text()();
   IntColumn get color => integer()();
+  /// Share of the overall "You" score, in percent.
+  RealColumn get weight => real().withDefault(const Constant(0))();
 }
 
 @DataClassName('AttributeRow')
@@ -100,5 +102,19 @@ class AttributeWeightVersions extends Table with SyncColumns {
   @override
   List<Set<Column>> get uniqueKeys => [
         {attributeId, effectiveFrom},
+      ];
+}
+
+/// A character's weight from [effectiveFrom] until the next version.
+@DataClassName('CharacterWeightVersionRow')
+class CharacterWeightVersions extends Table with SyncColumns {
+  TextColumn get characterId => text().references(Characters, #id)();
+  /// Local calendar date, yyyy-MM-dd.
+  TextColumn get effectiveFrom => text()();
+  RealColumn get weight => real()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {characterId, effectiveFrom},
       ];
 }

@@ -131,16 +131,63 @@ class HierarchyRepository {
     String description = '',
     required String icon,
     required int color,
-  }) async {
-    final row = await _db.into(_db.characters).insertReturning(
-          CharactersCompanion.insert(
-            name: name,
-            description: Value(description),
-            icon: icon,
-            color: color,
+  }) =>
+      _db.transaction(() async {
+        final row = await _db.into(_db.characters).insertReturning(
+              CharactersCompanion.insert(
+                name: name,
+                description: Value(description),
+                icon: icon,
+                color: color,
+              ),
+            );
+        await _splitCharactersEqually();
+        return row.id;
+      });
+
+  /// [weights] maps character id to its percentage of the "You" score.
+  Future<void> saveCharacterWeights(Map<String, double> weights) {
+    if (!totals100(weights.values)) {
+      throw ArgumentError('Weights must total exactly 100%');
+    }
+    return _db.transaction(() async {
+      for (final entry in weights.entries) {
+        await _setCharacterWeight(entry.key, entry.value);
+      }
+    });
+  }
+
+  Future<void> _splitCharactersEqually() async {
+    final rows = await (_db.select(_db.characters)
+          ..where((t) => t.deletedAt.isNull())
+          ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
+        .get();
+    final parts = equalSplit(rows.length);
+    for (var i = 0; i < rows.length; i++) {
+      await _setCharacterWeight(rows[i].id, parts[i]);
+    }
+  }
+
+  Future<void> _setCharacterWeight(String id, double weight) async {
+    await (_db.update(_db.characters)..where((t) => t.id.equals(id)))
+        .write(CharactersCompanion(weight: Value(weight), updatedAt: Value(_now())));
+    await _db.into(_db.characterWeightVersions).insert(
+          CharacterWeightVersionsCompanion.insert(
+            characterId: id,
+            effectiveFrom: _today(),
+            weight: weight,
+          ),
+          onConflict: DoUpdate(
+            (_) => CharacterWeightVersionsCompanion(
+              weight: Value(weight),
+              updatedAt: Value(_now()),
+            ),
+            target: [
+              _db.characterWeightVersions.characterId,
+              _db.characterWeightVersions.effectiveFrom,
+            ],
           ),
         );
-    return row.id;
   }
 
   Future<void> updateCharacter(String id,
@@ -339,6 +386,7 @@ class HierarchyRepository {
         final now = Value(_now());
         await (_db.update(_db.characters)..where((t) => t.id.equals(id)))
             .write(CharactersCompanion(deletedAt: now, updatedAt: now));
+        await _splitCharactersEqually();
       });
 
   Future<void> _deleteAttributeTree(String id) async {

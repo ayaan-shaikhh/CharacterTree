@@ -6,6 +6,7 @@ import '../../data/repositories/hierarchy_repository.dart';
 import '../hierarchy/dialogs.dart';
 import '../hierarchy/workspace.dart';
 import '../providers.dart';
+import '../widgets/progress.dart';
 
 /// Navigation rail, hierarchy inspector and workspace (SHL-1 to SHL-3).
 class AppShell extends ConsumerStatefulWidget {
@@ -87,17 +88,19 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   Widget _inspector(List<CharacterNode> tree) {
     final selected = ref.watch(selectionProvider);
+    final scores = ref.watch(scoresProvider).value ?? const {};
     void select(String id) => ref.read(selectionProvider.notifier).select(id);
 
     Widget row(String id, String name, int depth, [Widget? leading]) =>
         ListTile(
           key: ValueKey(id),
           dense: true,
-          selected: selected == id,
+          selected: (selected ?? 'you') == id,
           selectedTileColor: AppColors.lavender.withValues(alpha: 0.35),
           contentPadding: EdgeInsets.only(left: Gap.m + depth * Gap.m),
           leading: leading,
           title: Text(name, overflow: TextOverflow.ellipsis),
+          trailing: ScoreRing(score: scores[id], size: 28, showText: false),
           onTap: () => select(id),
         );
 
@@ -123,13 +126,14 @@ class _AppShellState extends ConsumerState<AppShell> {
             },
           ),
         ),
+        row('you', 'You', 0, const Icon(Icons.account_circle)),
         for (final c in tree) ...[
-          row(c.row.id, c.row.name, 0,
+          row(c.row.id, c.row.name, 1,
               Icon(nodeIcons[c.row.icon], color: Color(c.row.color))),
           for (final a in c.attributes) ...[
-            row(a.row.id, a.row.name, 1,
+            row(a.row.id, a.row.name, 2,
                 Icon(nodeIcons[a.row.icon], color: Color(a.row.color))),
-            for (final x in a.activities) row(x.row.id, x.row.name, 2),
+            for (final x in a.activities) row(x.row.id, x.row.name, 3),
           ],
         ],
       ],

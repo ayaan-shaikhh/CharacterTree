@@ -5,6 +5,7 @@ import '../../data/repositories/hierarchy_repository.dart';
 import '../../domain/dates.dart';
 import '../../domain/frequency_type.dart';
 import '../providers.dart';
+import '../widgets/progress.dart';
 import 'habit_dialog.dart';
 import 'history_dialog.dart';
 
@@ -34,6 +35,7 @@ class HabitTile extends ConsumerWidget {
     final recent = editableDates(now, habit.row.startDate)
         .where(habit.completions.contains)
         .length;
+    final score = ref.watch(scoresProvider).value?[habit.row.id];
     final completions = ref.read(completionRepositoryProvider);
     final repo = ref.read(hierarchyRepositoryProvider);
 
@@ -54,6 +56,8 @@ class HabitTile extends ConsumerWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            Text(formatPercent(score)),
+            const SizedBox(width: 8),
             IconButton(
               tooltip: 'History',
               onPressed: () => showHistoryDialog(context, habit.row.id),

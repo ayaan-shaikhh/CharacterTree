@@ -61,9 +61,25 @@ class $CharactersTable extends Characters
   late final GeneratedColumn<int> color = GeneratedColumn<int>(
       'color', aliasedName, false,
       type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _weightMeta = const VerificationMeta('weight');
   @override
-  List<GeneratedColumn> get $columns =>
-      [id, createdAt, updatedAt, deletedAt, name, description, icon, color];
+  late final GeneratedColumn<double> weight = GeneratedColumn<double>(
+      'weight', aliasedName, false,
+      type: DriftSqlType.double,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        createdAt,
+        updatedAt,
+        deletedAt,
+        name,
+        description,
+        icon,
+        color,
+        weight
+      ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -113,6 +129,10 @@ class $CharactersTable extends Characters
     } else if (isInserting) {
       context.missing(_colorMeta);
     }
+    if (data.containsKey('weight')) {
+      context.handle(_weightMeta,
+          weight.isAcceptableOrUnknown(data['weight']!, _weightMeta));
+    }
     return context;
   }
 
@@ -138,6 +158,8 @@ class $CharactersTable extends Characters
           .read(DriftSqlType.string, data['${effectivePrefix}icon'])!,
       color: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}color'])!,
+      weight: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}weight'])!,
     );
   }
 
@@ -156,6 +178,9 @@ class CharacterRow extends DataClass implements Insertable<CharacterRow> {
   final String description;
   final String icon;
   final int color;
+
+  /// Share of the overall "You" score, in percent.
+  final double weight;
   const CharacterRow(
       {required this.id,
       required this.createdAt,
@@ -164,7 +189,8 @@ class CharacterRow extends DataClass implements Insertable<CharacterRow> {
       required this.name,
       required this.description,
       required this.icon,
-      required this.color});
+      required this.color,
+      required this.weight});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -178,6 +204,7 @@ class CharacterRow extends DataClass implements Insertable<CharacterRow> {
     map['description'] = Variable<String>(description);
     map['icon'] = Variable<String>(icon);
     map['color'] = Variable<int>(color);
+    map['weight'] = Variable<double>(weight);
     return map;
   }
 
@@ -193,6 +220,7 @@ class CharacterRow extends DataClass implements Insertable<CharacterRow> {
       description: Value(description),
       icon: Value(icon),
       color: Value(color),
+      weight: Value(weight),
     );
   }
 
@@ -208,6 +236,7 @@ class CharacterRow extends DataClass implements Insertable<CharacterRow> {
       description: serializer.fromJson<String>(json['description']),
       icon: serializer.fromJson<String>(json['icon']),
       color: serializer.fromJson<int>(json['color']),
+      weight: serializer.fromJson<double>(json['weight']),
     );
   }
   @override
@@ -222,6 +251,7 @@ class CharacterRow extends DataClass implements Insertable<CharacterRow> {
       'description': serializer.toJson<String>(description),
       'icon': serializer.toJson<String>(icon),
       'color': serializer.toJson<int>(color),
+      'weight': serializer.toJson<double>(weight),
     };
   }
 
@@ -233,7 +263,8 @@ class CharacterRow extends DataClass implements Insertable<CharacterRow> {
           String? name,
           String? description,
           String? icon,
-          int? color}) =>
+          int? color,
+          double? weight}) =>
       CharacterRow(
         id: id ?? this.id,
         createdAt: createdAt ?? this.createdAt,
@@ -243,6 +274,7 @@ class CharacterRow extends DataClass implements Insertable<CharacterRow> {
         description: description ?? this.description,
         icon: icon ?? this.icon,
         color: color ?? this.color,
+        weight: weight ?? this.weight,
       );
   CharacterRow copyWithCompanion(CharactersCompanion data) {
     return CharacterRow(
@@ -255,6 +287,7 @@ class CharacterRow extends DataClass implements Insertable<CharacterRow> {
           data.description.present ? data.description.value : this.description,
       icon: data.icon.present ? data.icon.value : this.icon,
       color: data.color.present ? data.color.value : this.color,
+      weight: data.weight.present ? data.weight.value : this.weight,
     );
   }
 
@@ -268,14 +301,15 @@ class CharacterRow extends DataClass implements Insertable<CharacterRow> {
           ..write('name: $name, ')
           ..write('description: $description, ')
           ..write('icon: $icon, ')
-          ..write('color: $color')
+          ..write('color: $color, ')
+          ..write('weight: $weight')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
-      id, createdAt, updatedAt, deletedAt, name, description, icon, color);
+  int get hashCode => Object.hash(id, createdAt, updatedAt, deletedAt, name,
+      description, icon, color, weight);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -287,7 +321,8 @@ class CharacterRow extends DataClass implements Insertable<CharacterRow> {
           other.name == this.name &&
           other.description == this.description &&
           other.icon == this.icon &&
-          other.color == this.color);
+          other.color == this.color &&
+          other.weight == this.weight);
 }
 
 class CharactersCompanion extends UpdateCompanion<CharacterRow> {
@@ -299,6 +334,7 @@ class CharactersCompanion extends UpdateCompanion<CharacterRow> {
   final Value<String> description;
   final Value<String> icon;
   final Value<int> color;
+  final Value<double> weight;
   final Value<int> rowid;
   const CharactersCompanion({
     this.id = const Value.absent(),
@@ -309,6 +345,7 @@ class CharactersCompanion extends UpdateCompanion<CharacterRow> {
     this.description = const Value.absent(),
     this.icon = const Value.absent(),
     this.color = const Value.absent(),
+    this.weight = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CharactersCompanion.insert({
@@ -320,6 +357,7 @@ class CharactersCompanion extends UpdateCompanion<CharacterRow> {
     this.description = const Value.absent(),
     required String icon,
     required int color,
+    this.weight = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : name = Value(name),
         icon = Value(icon),
@@ -333,6 +371,7 @@ class CharactersCompanion extends UpdateCompanion<CharacterRow> {
     Expression<String>? description,
     Expression<String>? icon,
     Expression<int>? color,
+    Expression<double>? weight,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -344,6 +383,7 @@ class CharactersCompanion extends UpdateCompanion<CharacterRow> {
       if (description != null) 'description': description,
       if (icon != null) 'icon': icon,
       if (color != null) 'color': color,
+      if (weight != null) 'weight': weight,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -357,6 +397,7 @@ class CharactersCompanion extends UpdateCompanion<CharacterRow> {
       Value<String>? description,
       Value<String>? icon,
       Value<int>? color,
+      Value<double>? weight,
       Value<int>? rowid}) {
     return CharactersCompanion(
       id: id ?? this.id,
@@ -367,6 +408,7 @@ class CharactersCompanion extends UpdateCompanion<CharacterRow> {
       description: description ?? this.description,
       icon: icon ?? this.icon,
       color: color ?? this.color,
+      weight: weight ?? this.weight,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -398,6 +440,9 @@ class CharactersCompanion extends UpdateCompanion<CharacterRow> {
     if (color.present) {
       map['color'] = Variable<int>(color.value);
     }
+    if (weight.present) {
+      map['weight'] = Variable<double>(weight.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -415,6 +460,7 @@ class CharactersCompanion extends UpdateCompanion<CharacterRow> {
           ..write('description: $description, ')
           ..write('icon: $icon, ')
           ..write('color: $color, ')
+          ..write('weight: $weight, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3537,6 +3583,408 @@ class AttributeWeightVersionsCompanion
   }
 }
 
+class $CharacterWeightVersionsTable extends CharacterWeightVersions
+    with TableInfo<$CharacterWeightVersionsTable, CharacterWeightVersionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CharacterWeightVersionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      clientDefault: () => uuidGen.v4());
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      clientDefault: () => DateTime.now().toUtc());
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      clientDefault: () => DateTime.now().toUtc());
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _characterIdMeta =
+      const VerificationMeta('characterId');
+  @override
+  late final GeneratedColumn<String> characterId = GeneratedColumn<String>(
+      'character_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('REFERENCES characters (id)'));
+  static const VerificationMeta _effectiveFromMeta =
+      const VerificationMeta('effectiveFrom');
+  @override
+  late final GeneratedColumn<String> effectiveFrom = GeneratedColumn<String>(
+      'effective_from', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _weightMeta = const VerificationMeta('weight');
+  @override
+  late final GeneratedColumn<double> weight = GeneratedColumn<double>(
+      'weight', aliasedName, false,
+      type: DriftSqlType.double, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [id, createdAt, updatedAt, deletedAt, characterId, effectiveFrom, weight];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'character_weight_versions';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<CharacterWeightVersionRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
+    if (data.containsKey('character_id')) {
+      context.handle(
+          _characterIdMeta,
+          characterId.isAcceptableOrUnknown(
+              data['character_id']!, _characterIdMeta));
+    } else if (isInserting) {
+      context.missing(_characterIdMeta);
+    }
+    if (data.containsKey('effective_from')) {
+      context.handle(
+          _effectiveFromMeta,
+          effectiveFrom.isAcceptableOrUnknown(
+              data['effective_from']!, _effectiveFromMeta));
+    } else if (isInserting) {
+      context.missing(_effectiveFromMeta);
+    }
+    if (data.containsKey('weight')) {
+      context.handle(_weightMeta,
+          weight.isAcceptableOrUnknown(data['weight']!, _weightMeta));
+    } else if (isInserting) {
+      context.missing(_weightMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+        {characterId, effectiveFrom},
+      ];
+  @override
+  CharacterWeightVersionRow map(Map<String, dynamic> data,
+      {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CharacterWeightVersionRow(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
+      characterId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}character_id'])!,
+      effectiveFrom: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}effective_from'])!,
+      weight: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}weight'])!,
+    );
+  }
+
+  @override
+  $CharacterWeightVersionsTable createAlias(String alias) {
+    return $CharacterWeightVersionsTable(attachedDatabase, alias);
+  }
+}
+
+class CharacterWeightVersionRow extends DataClass
+    implements Insertable<CharacterWeightVersionRow> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String characterId;
+
+  /// Local calendar date, yyyy-MM-dd.
+  final String effectiveFrom;
+  final double weight;
+  const CharacterWeightVersionRow(
+      {required this.id,
+      required this.createdAt,
+      required this.updatedAt,
+      this.deletedAt,
+      required this.characterId,
+      required this.effectiveFrom,
+      required this.weight});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['character_id'] = Variable<String>(characterId);
+    map['effective_from'] = Variable<String>(effectiveFrom);
+    map['weight'] = Variable<double>(weight);
+    return map;
+  }
+
+  CharacterWeightVersionsCompanion toCompanion(bool nullToAbsent) {
+    return CharacterWeightVersionsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      characterId: Value(characterId),
+      effectiveFrom: Value(effectiveFrom),
+      weight: Value(weight),
+    );
+  }
+
+  factory CharacterWeightVersionRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CharacterWeightVersionRow(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      characterId: serializer.fromJson<String>(json['characterId']),
+      effectiveFrom: serializer.fromJson<String>(json['effectiveFrom']),
+      weight: serializer.fromJson<double>(json['weight']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'characterId': serializer.toJson<String>(characterId),
+      'effectiveFrom': serializer.toJson<String>(effectiveFrom),
+      'weight': serializer.toJson<double>(weight),
+    };
+  }
+
+  CharacterWeightVersionRow copyWith(
+          {String? id,
+          DateTime? createdAt,
+          DateTime? updatedAt,
+          Value<DateTime?> deletedAt = const Value.absent(),
+          String? characterId,
+          String? effectiveFrom,
+          double? weight}) =>
+      CharacterWeightVersionRow(
+        id: id ?? this.id,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+        characterId: characterId ?? this.characterId,
+        effectiveFrom: effectiveFrom ?? this.effectiveFrom,
+        weight: weight ?? this.weight,
+      );
+  CharacterWeightVersionRow copyWithCompanion(
+      CharacterWeightVersionsCompanion data) {
+    return CharacterWeightVersionRow(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      characterId:
+          data.characterId.present ? data.characterId.value : this.characterId,
+      effectiveFrom: data.effectiveFrom.present
+          ? data.effectiveFrom.value
+          : this.effectiveFrom,
+      weight: data.weight.present ? data.weight.value : this.weight,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CharacterWeightVersionRow(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('characterId: $characterId, ')
+          ..write('effectiveFrom: $effectiveFrom, ')
+          ..write('weight: $weight')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id, createdAt, updatedAt, deletedAt, characterId, effectiveFrom, weight);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CharacterWeightVersionRow &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.characterId == this.characterId &&
+          other.effectiveFrom == this.effectiveFrom &&
+          other.weight == this.weight);
+}
+
+class CharacterWeightVersionsCompanion
+    extends UpdateCompanion<CharacterWeightVersionRow> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> characterId;
+  final Value<String> effectiveFrom;
+  final Value<double> weight;
+  final Value<int> rowid;
+  const CharacterWeightVersionsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.characterId = const Value.absent(),
+    this.effectiveFrom = const Value.absent(),
+    this.weight = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CharacterWeightVersionsCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String characterId,
+    required String effectiveFrom,
+    required double weight,
+    this.rowid = const Value.absent(),
+  })  : characterId = Value(characterId),
+        effectiveFrom = Value(effectiveFrom),
+        weight = Value(weight);
+  static Insertable<CharacterWeightVersionRow> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? characterId,
+    Expression<String>? effectiveFrom,
+    Expression<double>? weight,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (characterId != null) 'character_id': characterId,
+      if (effectiveFrom != null) 'effective_from': effectiveFrom,
+      if (weight != null) 'weight': weight,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CharacterWeightVersionsCompanion copyWith(
+      {Value<String>? id,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<DateTime?>? deletedAt,
+      Value<String>? characterId,
+      Value<String>? effectiveFrom,
+      Value<double>? weight,
+      Value<int>? rowid}) {
+    return CharacterWeightVersionsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      characterId: characterId ?? this.characterId,
+      effectiveFrom: effectiveFrom ?? this.effectiveFrom,
+      weight: weight ?? this.weight,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (characterId.present) {
+      map['character_id'] = Variable<String>(characterId.value);
+    }
+    if (effectiveFrom.present) {
+      map['effective_from'] = Variable<String>(effectiveFrom.value);
+    }
+    if (weight.present) {
+      map['weight'] = Variable<double>(weight.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CharacterWeightVersionsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('characterId: $characterId, ')
+          ..write('effectiveFrom: $effectiveFrom, ')
+          ..write('weight: $weight, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3550,6 +3998,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $HabitVersionsTable habitVersions = $HabitVersionsTable(this);
   late final $AttributeWeightVersionsTable attributeWeightVersions =
       $AttributeWeightVersionsTable(this);
+  late final $CharacterWeightVersionsTable characterWeightVersions =
+      $CharacterWeightVersionsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3562,7 +4012,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         habitCompletions,
         appSettings,
         habitVersions,
-        attributeWeightVersions
+        attributeWeightVersions,
+        characterWeightVersions
       ];
 }
 
@@ -3575,6 +4026,7 @@ typedef $$CharactersTableCreateCompanionBuilder = CharactersCompanion Function({
   Value<String> description,
   required String icon,
   required int color,
+  Value<double> weight,
   Value<int> rowid,
 });
 typedef $$CharactersTableUpdateCompanionBuilder = CharactersCompanion Function({
@@ -3586,6 +4038,7 @@ typedef $$CharactersTableUpdateCompanionBuilder = CharactersCompanion Function({
   Value<String> description,
   Value<String> icon,
   Value<int> color,
+  Value<double> weight,
   Value<int> rowid,
 });
 
@@ -3603,6 +4056,24 @@ final class $$CharactersTableReferences
         .filter((f) => f.characterId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_attributesRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$CharacterWeightVersionsTable,
+      List<CharacterWeightVersionRow>> _characterWeightVersionsRefsTable(
+          _$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.characterWeightVersions,
+          aliasName: 'characters__id__character_weight_versions__character_id');
+
+  $$CharacterWeightVersionsTableProcessedTableManager
+      get characterWeightVersionsRefs {
+    final manager = $$CharacterWeightVersionsTableTableManager(
+            $_db, $_db.characterWeightVersions)
+        .filter((f) => f.characterId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache =
+        $_typedResult.readTableOrNull(_characterWeightVersionsRefsTable($_db));
     return ProcessedTableManager(
         manager.$state.copyWith(prefetchedData: cache));
   }
@@ -3641,6 +4112,9 @@ class $$CharactersTableFilterComposer
   ColumnFilters<int> get color => $composableBuilder(
       column: $table.color, builder: (column) => ColumnFilters(column));
 
+  ColumnFilters<double> get weight => $composableBuilder(
+      column: $table.weight, builder: (column) => ColumnFilters(column));
+
   Expression<bool> attributesRefs(
       Expression<bool> Function($$AttributesTableFilterComposer f) f) {
     final $$AttributesTableFilterComposer composer = $composerBuilder(
@@ -3659,6 +4133,29 @@ class $$CharactersTableFilterComposer
               $removeJoinBuilderFromRootComposer:
                   $removeJoinBuilderFromRootComposer,
             ));
+    return f(composer);
+  }
+
+  Expression<bool> characterWeightVersionsRefs(
+      Expression<bool> Function($$CharacterWeightVersionsTableFilterComposer f)
+          f) {
+    final $$CharacterWeightVersionsTableFilterComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.characterWeightVersions,
+            getReferencedColumn: (t) => t.characterId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$CharacterWeightVersionsTableFilterComposer(
+                  $db: $db,
+                  $table: $db.characterWeightVersions,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
     return f(composer);
   }
 }
@@ -3695,6 +4192,9 @@ class $$CharactersTableOrderingComposer
 
   ColumnOrderings<int> get color => $composableBuilder(
       column: $table.color, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get weight => $composableBuilder(
+      column: $table.weight, builder: (column) => ColumnOrderings(column));
 }
 
 class $$CharactersTableAnnotationComposer
@@ -3730,6 +4230,9 @@ class $$CharactersTableAnnotationComposer
   GeneratedColumn<int> get color =>
       $composableBuilder(column: $table.color, builder: (column) => column);
 
+  GeneratedColumn<double> get weight =>
+      $composableBuilder(column: $table.weight, builder: (column) => column);
+
   Expression<T> attributesRefs<T extends Object>(
       Expression<T> Function($$AttributesTableAnnotationComposer a) f) {
     final $$AttributesTableAnnotationComposer composer = $composerBuilder(
@@ -3750,6 +4253,29 @@ class $$CharactersTableAnnotationComposer
             ));
     return f(composer);
   }
+
+  Expression<T> characterWeightVersionsRefs<T extends Object>(
+      Expression<T> Function($$CharacterWeightVersionsTableAnnotationComposer a)
+          f) {
+    final $$CharacterWeightVersionsTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.characterWeightVersions,
+            getReferencedColumn: (t) => t.characterId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$CharacterWeightVersionsTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.characterWeightVersions,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
 }
 
 class $$CharactersTableTableManager extends RootTableManager<
@@ -3763,7 +4289,8 @@ class $$CharactersTableTableManager extends RootTableManager<
     $$CharactersTableUpdateCompanionBuilder,
     (CharacterRow, $$CharactersTableReferences),
     CharacterRow,
-    PrefetchHooks Function({bool attributesRefs})> {
+    PrefetchHooks Function(
+        {bool attributesRefs, bool characterWeightVersionsRefs})> {
   $$CharactersTableTableManager(_$AppDatabase db, $CharactersTable table)
       : super(TableManagerState(
           db: db,
@@ -3783,6 +4310,7 @@ class $$CharactersTableTableManager extends RootTableManager<
             Value<String> description = const Value.absent(),
             Value<String> icon = const Value.absent(),
             Value<int> color = const Value.absent(),
+            Value<double> weight = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               CharactersCompanion(
@@ -3794,6 +4322,7 @@ class $$CharactersTableTableManager extends RootTableManager<
             description: description,
             icon: icon,
             color: color,
+            weight: weight,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -3805,6 +4334,7 @@ class $$CharactersTableTableManager extends RootTableManager<
             Value<String> description = const Value.absent(),
             required String icon,
             required int color,
+            Value<double> weight = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               CharactersCompanion.insert(
@@ -3816,6 +4346,7 @@ class $$CharactersTableTableManager extends RootTableManager<
             description: description,
             icon: icon,
             color: color,
+            weight: weight,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
@@ -3824,10 +4355,14 @@ class $$CharactersTableTableManager extends RootTableManager<
                     $$CharactersTableReferences(db, table, e)
                   ))
               .toList(),
-          prefetchHooksCallback: ({attributesRefs = false}) {
+          prefetchHooksCallback: (
+              {attributesRefs = false, characterWeightVersionsRefs = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [if (attributesRefs) db.attributes],
+              explicitlyWatchedTables: [
+                if (attributesRefs) db.attributes,
+                if (characterWeightVersionsRefs) db.characterWeightVersions
+              ],
               addJoins: null,
               getPrefetchedDataCallback: (items) async {
                 return [
@@ -3840,6 +4375,21 @@ class $$CharactersTableTableManager extends RootTableManager<
                         managerFromTypedResult: (p0) =>
                             $$CharactersTableReferences(db, table, p0)
                                 .attributesRefs,
+                        currentColumn: 'id',
+                        referencedColumn: 'character_id',
+                        typedResults: items),
+                  if (characterWeightVersionsRefs)
+                    await $_getPrefetchedDataByColumns<
+                            CharacterRow,
+                            $CharactersTable,
+                            CharacterWeightVersionRow,
+                            $CharacterWeightVersionsTable>(
+                        currentTable: table,
+                        referencedTable: $$CharactersTableReferences
+                            ._characterWeightVersionsRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$CharactersTableReferences(db, table, p0)
+                                .characterWeightVersionsRefs,
                         currentColumn: 'id',
                         referencedColumn: 'character_id',
                         typedResults: items)
@@ -3861,7 +4411,8 @@ typedef $$CharactersTableProcessedTableManager = ProcessedTableManager<
     $$CharactersTableUpdateCompanionBuilder,
     (CharacterRow, $$CharactersTableReferences),
     CharacterRow,
-    PrefetchHooks Function({bool attributesRefs})>;
+    PrefetchHooks Function(
+        {bool attributesRefs, bool characterWeightVersionsRefs})>;
 typedef $$AttributesTableCreateCompanionBuilder = AttributesCompanion Function({
   Value<String> id,
   Value<DateTime> createdAt,
@@ -6409,6 +6960,319 @@ typedef $$AttributeWeightVersionsTableProcessedTableManager
         (AttributeWeightVersionRow, $$AttributeWeightVersionsTableReferences),
         AttributeWeightVersionRow,
         PrefetchHooks Function({bool attributeId})>;
+typedef $$CharacterWeightVersionsTableCreateCompanionBuilder
+    = CharacterWeightVersionsCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  required String characterId,
+  required String effectiveFrom,
+  required double weight,
+  Value<int> rowid,
+});
+typedef $$CharacterWeightVersionsTableUpdateCompanionBuilder
+    = CharacterWeightVersionsCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String> characterId,
+  Value<String> effectiveFrom,
+  Value<double> weight,
+  Value<int> rowid,
+});
+
+final class $$CharacterWeightVersionsTableReferences extends BaseReferences<
+    _$AppDatabase, $CharacterWeightVersionsTable, CharacterWeightVersionRow> {
+  $$CharacterWeightVersionsTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $CharactersTable _characterIdTable(_$AppDatabase db) => db.characters
+      .createAlias('character_weight_versions__character_id__characters__id');
+
+  $$CharactersTableProcessedTableManager get characterId {
+    final $_column = $_itemColumn<String>('character_id')!;
+
+    final manager = $$CharactersTableTableManager($_db, $_db.characters)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_characterIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$CharacterWeightVersionsTableFilterComposer
+    extends Composer<_$AppDatabase, $CharacterWeightVersionsTable> {
+  $$CharacterWeightVersionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get effectiveFrom => $composableBuilder(
+      column: $table.effectiveFrom, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get weight => $composableBuilder(
+      column: $table.weight, builder: (column) => ColumnFilters(column));
+
+  $$CharactersTableFilterComposer get characterId {
+    final $$CharactersTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.characterId,
+        referencedTable: $db.characters,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$CharactersTableFilterComposer(
+              $db: $db,
+              $table: $db.characters,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$CharacterWeightVersionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CharacterWeightVersionsTable> {
+  $$CharacterWeightVersionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get effectiveFrom => $composableBuilder(
+      column: $table.effectiveFrom,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get weight => $composableBuilder(
+      column: $table.weight, builder: (column) => ColumnOrderings(column));
+
+  $$CharactersTableOrderingComposer get characterId {
+    final $$CharactersTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.characterId,
+        referencedTable: $db.characters,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$CharactersTableOrderingComposer(
+              $db: $db,
+              $table: $db.characters,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$CharacterWeightVersionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CharacterWeightVersionsTable> {
+  $$CharacterWeightVersionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get effectiveFrom => $composableBuilder(
+      column: $table.effectiveFrom, builder: (column) => column);
+
+  GeneratedColumn<double> get weight =>
+      $composableBuilder(column: $table.weight, builder: (column) => column);
+
+  $$CharactersTableAnnotationComposer get characterId {
+    final $$CharactersTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.characterId,
+        referencedTable: $db.characters,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$CharactersTableAnnotationComposer(
+              $db: $db,
+              $table: $db.characters,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$CharacterWeightVersionsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $CharacterWeightVersionsTable,
+    CharacterWeightVersionRow,
+    $$CharacterWeightVersionsTableFilterComposer,
+    $$CharacterWeightVersionsTableOrderingComposer,
+    $$CharacterWeightVersionsTableAnnotationComposer,
+    $$CharacterWeightVersionsTableCreateCompanionBuilder,
+    $$CharacterWeightVersionsTableUpdateCompanionBuilder,
+    (CharacterWeightVersionRow, $$CharacterWeightVersionsTableReferences),
+    CharacterWeightVersionRow,
+    PrefetchHooks Function({bool characterId})> {
+  $$CharacterWeightVersionsTableTableManager(
+      _$AppDatabase db, $CharacterWeightVersionsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CharacterWeightVersionsTableFilterComposer(
+                  $db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CharacterWeightVersionsTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CharacterWeightVersionsTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<String> characterId = const Value.absent(),
+            Value<String> effectiveFrom = const Value.absent(),
+            Value<double> weight = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              CharacterWeightVersionsCompanion(
+            id: id,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            characterId: characterId,
+            effectiveFrom: effectiveFrom,
+            weight: weight,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            required String characterId,
+            required String effectiveFrom,
+            required double weight,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              CharacterWeightVersionsCompanion.insert(
+            id: id,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            characterId: characterId,
+            effectiveFrom: effectiveFrom,
+            weight: weight,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$CharacterWeightVersionsTable,
+                        CharacterWeightVersionRow>(table),
+                    $$CharacterWeightVersionsTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({characterId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (characterId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.characterId,
+                    referencedTable: $$CharacterWeightVersionsTableReferences
+                        ._characterIdTable(db),
+                    referencedColumn: $$CharacterWeightVersionsTableReferences
+                        ._characterIdTable(db)
+                        .id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$CharacterWeightVersionsTableProcessedTableManager
+    = ProcessedTableManager<
+        _$AppDatabase,
+        $CharacterWeightVersionsTable,
+        CharacterWeightVersionRow,
+        $$CharacterWeightVersionsTableFilterComposer,
+        $$CharacterWeightVersionsTableOrderingComposer,
+        $$CharacterWeightVersionsTableAnnotationComposer,
+        $$CharacterWeightVersionsTableCreateCompanionBuilder,
+        $$CharacterWeightVersionsTableUpdateCompanionBuilder,
+        (CharacterWeightVersionRow, $$CharacterWeightVersionsTableReferences),
+        CharacterWeightVersionRow,
+        PrefetchHooks Function({bool characterId})>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6430,4 +7294,7 @@ class $AppDatabaseManager {
   $$AttributeWeightVersionsTableTableManager get attributeWeightVersions =>
       $$AttributeWeightVersionsTableTableManager(
           _db, _db.attributeWeightVersions);
+  $$CharacterWeightVersionsTableTableManager get characterWeightVersions =>
+      $$CharacterWeightVersionsTableTableManager(
+          _db, _db.characterWeightVersions);
 }

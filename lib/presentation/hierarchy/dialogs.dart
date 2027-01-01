@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../../data/repositories/hierarchy_repository.dart';
 import '../../domain/weights.dart';
 
 const nodeIcons = <String, IconData>{
@@ -162,16 +161,19 @@ Future<bool> confirmDelete(BuildContext context, String name) async =>
     ) ??
     false;
 
+typedef WeightItem = ({String id, String name, double weight});
+
 Future<Map<String, double>?> showWeightsDialog(
-        BuildContext context, List<AttributeNode> attributes) =>
+        BuildContext context, String title, List<WeightItem> items) =>
     showDialog<Map<String, double>>(
       context: context,
-      builder: (_) => _WeightsDialog(attributes),
+      builder: (_) => _WeightsDialog(title, items),
     );
 
 class _WeightsDialog extends StatefulWidget {
-  const _WeightsDialog(this.attributes);
-  final List<AttributeNode> attributes;
+  const _WeightsDialog(this.title, this.items);
+  final String title;
+  final List<WeightItem> items;
 
   @override
   State<_WeightsDialog> createState() => _WeightsDialogState();
@@ -179,9 +181,9 @@ class _WeightsDialog extends StatefulWidget {
 
 class _WeightsDialogState extends State<_WeightsDialog> {
   late final _fields = {
-    for (final a in widget.attributes)
-      a.row.id: TextEditingController(
-          text: a.row.weight
+    for (final a in widget.items)
+      a.id: TextEditingController(
+          text: a.weight
               .toStringAsFixed(2)
               .replaceFirst(RegExp(r'\.?0+$'), '')),
   };
@@ -207,18 +209,18 @@ class _WeightsDialogState extends State<_WeightsDialog> {
     final total = values.values.where((v) => v >= 0).fold(0.0, (a, b) => a + b);
 
     return AlertDialog(
-      title: const Text('Attribute weights'),
+      title: Text(widget.title),
       content: SizedBox(
         width: 360,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              for (final a in widget.attributes)
+              for (final a in widget.items)
                 TextField(
-                  controller: _fields[a.row.id],
-                  decoration: InputDecoration(
-                      labelText: a.row.name, suffixText: '%'),
+                  controller: _fields[a.id],
+                  decoration:
+                      InputDecoration(labelText: a.name, suffixText: '%'),
                   onChanged: (_) => setState(() {}),
                 ),
               const SizedBox(height: Gap.m),

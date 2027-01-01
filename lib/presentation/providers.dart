@@ -4,6 +4,7 @@ import '../data/db/app_database.dart';
 import '../data/repositories/character_repository.dart';
 import '../data/repositories/completion_repository.dart';
 import '../data/repositories/hierarchy_repository.dart';
+import '../data/repositories/score_repository.dart';
 
 final databaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase();
@@ -22,6 +23,10 @@ final hierarchyRepositoryProvider =
 
 final treeProvider =
     StreamProvider((ref) => ref.watch(hierarchyRepositoryProvider).watchTree());
+
+/// Last-7-day scores by id, recalculated on every change (ENG-1).
+final scoresProvider = StreamProvider(
+    (ref) => ScoreRepository(ref.watch(databaseProvider)).watchScores());
 
 /// Id of the selected character, attribute or activity.
 class Selection extends Notifier<String?> {

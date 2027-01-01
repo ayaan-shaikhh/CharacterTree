@@ -69,15 +69,20 @@ class WeightVersion {
 }
 
 class AttributeData {
-  AttributeData({required this.weights, required this.activities})
+  AttributeData(
+      {required this.weights, required this.activities, this.deletedOn})
       : assert(weights.isNotEmpty);
+  final DateTime? deletedOn;
   final List<WeightVersion> weights;
   final List<ActivityData> activities;
 }
 
 class CharacterData {
-  const CharacterData(this.attributes);
+  const CharacterData(this.attributes,
+      {this.weights = const [], this.deletedOn});
   final List<AttributeData> attributes;
+  final List<WeightVersion> weights;
+  final DateTime? deletedOn;
 }
 
 /// The latest entry dated on or before [date], or the earliest if none is.
@@ -132,22 +137,27 @@ double? activityScore(ActivityData activity, DateSpan span) =>
 double? attributeScore(AttributeData attribute, DateSpan span) => weightedAverage(
     attribute.activities.map((a) => (activityScore(a, span), a.weight)));
 
-/// Weight averaged over the days of [span] since the attribute first had one.
-double _weightOver(AttributeData a, DateSpan span) {
-  final first = a.weights
-      .map((w) => w.effectiveFrom)
-      .reduce((x, y) => x.isBefore(y) ? x : y);
+/// Weight averaged over the days of [span]; it is 0 once deleted.
+double _weightOver(
+    List<WeightVersion> weights, DateTime? deletedOn, DateSpan span) {
   var sum = 0.0, count = 0;
   for (final d in span.days) {
-    if (d.isBefore(first)) continue;
-    sum += _inForce(a.weights, (w) => w.effectiveFrom, d).weight;
     count++;
+    if (deletedOn != null && !d.isBefore(deletedOn)) continue;
+    sum += _inForce(weights, (w) => w.effectiveFrom, d).weight;
   }
-  return count == 0 ? 0 : sum / count;
+  return sum / count;
 }
 
 double? characterScore(CharacterData character, DateSpan span) => weightedAverage(
-    character.attributes.map((a) => (attributeScore(a, span), _weightOver(a, span))));
+    character.attributes.map((a) => (attributeScore(a, span), _weightOver(a.weights, a.deletedOn, span))));
+
+/// Level 0: the overall score across characters.
+double? youScore(Iterable<CharacterData> characters, DateSpan span) =>
+    weightedAverage(characters.map((c) => (
+          characterScore(c, span),
+          c.weights.isEmpty ? 0.0 : _weightOver(c.weights, c.deletedOn, span),
+        )));
 
 /// One point per date: the score for the 7 days ending on that date (ENG-5).
 List<(DateTime date, double? score)> trend(
