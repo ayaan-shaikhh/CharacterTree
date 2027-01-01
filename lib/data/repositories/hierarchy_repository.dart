@@ -1,12 +1,55 @@
 import 'package:drift/drift.dart';
 
+import '../../domain/dates.dart';
+import '../../domain/frequency_type.dart';
 import '../../domain/weights.dart';
 import '../db/app_database.dart';
+
+class HabitNode {
+  HabitNode(this.row, this.completions);
+  final HabitRow row;
+  /// Dates (yyyy-MM-dd) with an active completion.
+  final Set<String> completions;
+}
+
+/// What the habit form collects.
+class HabitInput {
+  const HabitInput({
+    required this.name,
+    required this.type,
+    required this.startDate,
+    this.timesPerWeek = 3,
+    this.weekdays = const {},
+    this.intervalDays,
+  });
+  final String name, startDate;
+  final FrequencyType type;
+  final int timesPerWeek;
+  final Set<int> weekdays;
+  final int? intervalDays;
+
+  int get targetCount => switch (type) {
+        FrequencyType.daily => 7,
+        FrequencyType.weekly => 1,
+        FrequencyType.multiplePerWeek => timesPerWeek,
+        FrequencyType.custom => weekdays.isNotEmpty
+            ? weekdays.length
+            : (7 / intervalDays!).ceil(),
+      };
+
+  String? get weekdayText =>
+      type == FrequencyType.custom && weekdays.isNotEmpty
+          ? (weekdays.toList()..sort()).join(',')
+          : null;
+
+  int? get interval =>
+      type == FrequencyType.custom && weekdays.isEmpty ? intervalDays : null;
+}
 
 class ActivityNode {
   ActivityNode(this.row, this.habits);
   final ActivityRow row;
-  final List<HabitRow> habits;
+  final List<HabitNode> habits;
 }
 
 class AttributeNode {
@@ -21,7 +64,7 @@ class CharacterNode {
   final List<AttributeNode> attributes;
 }
 
-String _today() => DateTime.now().toIso8601String().substring(0, 10);
+String _today() => dateKey(DateTime.now());
 DateTime _now() => DateTime.now().toUtc();
 
 class HierarchyRepository {
@@ -35,6 +78,7 @@ class HierarchyRepository {
         _db.attributes,
         _db.activities,
         _db.habits,
+        _db.habitCompletions,
       })
       .watch()
       .asyncMap((_) => _loadTree());
@@ -57,13 +101,24 @@ class HierarchyRepository {
           ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
         .get();
 
+    final completions = await (_db.select(_db.habitCompletions)
+          ..where((t) => t.deletedAt.isNull()))
+        .get();
+    final done = <String, Set<String>>{};
+    for (final x in completions) {
+      (done[x.habitId] ??= {}).add(x.completionDate);
+    }
+
     return [
       for (final c in characters)
         CharacterNode(c, [
           for (final a in attributes.where((a) => a.characterId == c.id))
             AttributeNode(a, [
               for (final x in activities.where((x) => x.attributeId == a.id))
-                ActivityNode(x, habits.where((h) => h.activityId == x.id).toList()),
+                ActivityNode(x, [
+                  for (final h in habits.where((h) => h.activityId == x.id))
+                    HabitNode(h, done[h.id] ?? {}),
+                ]),
             ]),
         ]),
     ];
@@ -190,6 +245,70 @@ class HierarchyRepository {
   Future<void> updateActivity(String id, {required String name}) =>
       (_db.update(_db.activities)..where((t) => t.id.equals(id)))
           .write(ActivitiesCompanion(name: Value(name), updatedAt: Value(_now())));
+
+  // Habits
+
+  Future<String> createHabit(String activityId, HabitInput input) =>
+      _db.transaction(() async {
+        final row = await _db.into(_db.habits).insertReturning(
+              HabitsCompanion.insert(
+                activityId: activityId,
+                name: input.name,
+                frequencyType: input.type,
+                targetCount: input.targetCount,
+                startDate: input.startDate,
+                weekdays: Value(input.weekdayText),
+                intervalDays: Value(input.interval),
+              ),
+            );
+        await _saveSchedule(row.id, input, input.startDate);
+        return row.id;
+      });
+
+  /// The start date never changes, so past scores stay as they were.
+  Future<void> updateHabit(String id, HabitInput input) =>
+      _db.transaction(() async {
+        await (_db.update(_db.habits)..where((t) => t.id.equals(id))).write(
+          HabitsCompanion(
+            name: Value(input.name),
+            frequencyType: Value(input.type),
+            targetCount: Value(input.targetCount),
+            weekdays: Value(input.weekdayText),
+            intervalDays: Value(input.interval),
+            updatedAt: Value(_now()),
+          ),
+        );
+        await _saveSchedule(id, input, _today());
+      });
+
+  Future<void> deleteHabit(String id) {
+    final now = Value(_now());
+    return (_db.update(_db.habits)..where((t) => t.id.equals(id)))
+        .write(HabitsCompanion(deletedAt: now, updatedAt: now));
+  }
+
+  /// One schedule history entry per habit per day.
+  Future<void> _saveSchedule(String habitId, HabitInput input, String from) =>
+      _db.into(_db.habitVersions).insert(
+            HabitVersionsCompanion.insert(
+              habitId: habitId,
+              effectiveFrom: from,
+              frequencyType: input.type,
+              targetCount: input.targetCount,
+              weekdays: Value(input.weekdayText),
+              intervalDays: Value(input.interval),
+            ),
+            onConflict: DoUpdate(
+              (_) => HabitVersionsCompanion(
+                frequencyType: Value(input.type),
+                targetCount: Value(input.targetCount),
+                weekdays: Value(input.weekdayText),
+                intervalDays: Value(input.interval),
+                updatedAt: Value(_now()),
+              ),
+              target: [_db.habitVersions.habitId, _db.habitVersions.effectiveFrom],
+            ),
+          );
 
   // Soft deletes. Completions are kept so that past scores do not change.
 

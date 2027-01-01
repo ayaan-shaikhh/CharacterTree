@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/repositories/hierarchy_repository.dart';
+import '../habits/habit_tile.dart';
+import '../habits/habit_dialog.dart';
 import '../providers.dart';
 import 'dialogs.dart';
 
@@ -149,11 +151,18 @@ class Workspace extends ConsumerWidget {
           await repo.deleteActivity(x.row.id);
         }
       },
-      actions: const [],
+      actions: [
+        FilledButton(
+          onPressed: () async {
+            final input = await showHabitDialog(context);
+            if (input != null) await repo.createHabit(x.row.id, input);
+          },
+          child: const Text('Add habit'),
+        ),
+      ],
       children: [
-        for (final h in x.habits) ListTile(title: Text(h.name)),
-        if (x.habits.isEmpty)
-          const Text('No habits yet. Adding habits arrives in V0.4.'),
+        for (final h in x.habits) HabitTile(h, key: ValueKey(h.row.id)),
+        if (x.habits.isEmpty) const Text('No habits yet.'),
       ],
     );
   }
