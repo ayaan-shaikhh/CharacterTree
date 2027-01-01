@@ -11,8 +11,8 @@ class CharacterBuildingApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'CharacterGrid',
-        theme: buildLightTheme(),
-        home: const AppShell(),
-      );
+    title: 'CharacterGrid',
+    theme: buildLightTheme(),
+    home: const AppShell(),
+  );
 }

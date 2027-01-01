@@ -12,21 +12,26 @@ final databaseProvider = Provider<AppDatabase>((ref) {
   return db;
 });
 
-final characterRepositoryProvider =
-    Provider((ref) => CharacterRepository(ref.watch(databaseProvider)));
+final characterRepositoryProvider = Provider(
+  (ref) => CharacterRepository(ref.watch(databaseProvider)),
+);
 
-final completionRepositoryProvider =
-    Provider((ref) => CompletionRepository(ref.watch(databaseProvider)));
+final completionRepositoryProvider = Provider(
+  (ref) => CompletionRepository(ref.watch(databaseProvider)),
+);
 
-final hierarchyRepositoryProvider =
-    Provider((ref) => HierarchyRepository(ref.watch(databaseProvider)));
+final hierarchyRepositoryProvider = Provider(
+  (ref) => HierarchyRepository(ref.watch(databaseProvider)),
+);
 
-final treeProvider =
-    StreamProvider((ref) => ref.watch(hierarchyRepositoryProvider).watchTree());
+final treeProvider = StreamProvider(
+  (ref) => ref.watch(hierarchyRepositoryProvider).watchTree(),
+);
 
 /// Last-7-day scores by id, recalculated on every change (ENG-1).
 final scoresProvider = StreamProvider(
-    (ref) => ScoreRepository(ref.watch(databaseProvider)).watchScores());
+  (ref) => ScoreRepository(ref.watch(databaseProvider)).watchScores(),
+);
 
 /// Id of the selected character, attribute or activity.
 class Selection extends Notifier<String?> {

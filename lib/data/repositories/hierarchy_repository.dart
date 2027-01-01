@@ -8,6 +8,7 @@ import '../db/app_database.dart';
 class HabitNode {
   HabitNode(this.row, this.completions);
   final HabitRow row;
+
   /// Dates (yyyy-MM-dd) with an active completion.
   final Set<String> completions;
 }
@@ -29,18 +30,16 @@ class HabitInput {
   final int? intervalDays;
 
   int get targetCount => switch (type) {
-        FrequencyType.daily => 7,
-        FrequencyType.weekly => 1,
-        FrequencyType.multiplePerWeek => timesPerWeek,
-        FrequencyType.custom => weekdays.isNotEmpty
-            ? weekdays.length
-            : (7 / intervalDays!).ceil(),
-      };
+    FrequencyType.daily => 7,
+    FrequencyType.weekly => 1,
+    FrequencyType.multiplePerWeek => timesPerWeek,
+    FrequencyType.custom =>
+      weekdays.isNotEmpty ? weekdays.length : (7 / intervalDays!).ceil(),
+  };
 
-  String? get weekdayText =>
-      type == FrequencyType.custom && weekdays.isNotEmpty
-          ? (weekdays.toList()..sort()).join(',')
-          : null;
+  String? get weekdayText => type == FrequencyType.custom && weekdays.isNotEmpty
+      ? (weekdays.toList()..sort()).join(',')
+      : null;
 
   int? get interval =>
       type == FrequencyType.custom && weekdays.isEmpty ? intervalDays : null;
@@ -73,37 +72,44 @@ class HierarchyRepository {
 
   /// Emits the whole tree again whenever one of its tables changes.
   Stream<List<CharacterNode>> watchTree() => _db
-      .customSelect('SELECT 1', readsFrom: {
-        _db.characters,
-        _db.attributes,
-        _db.activities,
-        _db.habits,
-        _db.habitCompletions,
-      })
+      .customSelect(
+        'SELECT 1',
+        readsFrom: {
+          _db.characters,
+          _db.attributes,
+          _db.activities,
+          _db.habits,
+          _db.habitCompletions,
+        },
+      )
       .watch()
       .asyncMap((_) => _loadTree());
 
   Future<List<CharacterNode>> _loadTree() async {
-    final characters = await (_db.select(_db.characters)
-          ..where((t) => t.deletedAt.isNull())
-          ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
-        .get();
-    final attributes = await (_db.select(_db.attributes)
-          ..where((t) => t.deletedAt.isNull())
-          ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
-        .get();
-    final activities = await (_db.select(_db.activities)
-          ..where((t) => t.deletedAt.isNull())
-          ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
-        .get();
-    final habits = await (_db.select(_db.habits)
-          ..where((t) => t.deletedAt.isNull())
-          ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
-        .get();
+    final characters =
+        await (_db.select(_db.characters)
+              ..where((t) => t.deletedAt.isNull())
+              ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
+            .get();
+    final attributes =
+        await (_db.select(_db.attributes)
+              ..where((t) => t.deletedAt.isNull())
+              ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
+            .get();
+    final activities =
+        await (_db.select(_db.activities)
+              ..where((t) => t.deletedAt.isNull())
+              ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
+            .get();
+    final habits =
+        await (_db.select(_db.habits)
+              ..where((t) => t.deletedAt.isNull())
+              ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
+            .get();
 
-    final completions = await (_db.select(_db.habitCompletions)
-          ..where((t) => t.deletedAt.isNull()))
-        .get();
+    final completions = await (_db.select(
+      _db.habitCompletions,
+    )..where((t) => t.deletedAt.isNull())).get();
     final done = <String, Set<String>>{};
     for (final x in completions) {
       (done[x.habitId] ??= {}).add(x.completionDate);
@@ -131,19 +137,20 @@ class HierarchyRepository {
     String description = '',
     required String icon,
     required int color,
-  }) =>
-      _db.transaction(() async {
-        final row = await _db.into(_db.characters).insertReturning(
-              CharactersCompanion.insert(
-                name: name,
-                description: Value(description),
-                icon: icon,
-                color: color,
-              ),
-            );
-        await _splitCharactersEqually();
-        return row.id;
-      });
+  }) => _db.transaction(() async {
+    final row = await _db
+        .into(_db.characters)
+        .insertReturning(
+          CharactersCompanion.insert(
+            name: name,
+            description: Value(description),
+            icon: icon,
+            color: color,
+          ),
+        );
+    await _splitCharactersEqually();
+    return row.id;
+  });
 
   /// [weights] maps character id to its percentage of the "You" score.
   Future<void> saveCharacterWeights(Map<String, double> weights) {
@@ -158,10 +165,11 @@ class HierarchyRepository {
   }
 
   Future<void> _splitCharactersEqually() async {
-    final rows = await (_db.select(_db.characters)
-          ..where((t) => t.deletedAt.isNull())
-          ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
-        .get();
+    final rows =
+        await (_db.select(_db.characters)
+              ..where((t) => t.deletedAt.isNull())
+              ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
+            .get();
     final parts = equalSplit(rows.length);
     for (var i = 0; i < rows.length; i++) {
       await _setCharacterWeight(rows[i].id, parts[i]);
@@ -169,9 +177,12 @@ class HierarchyRepository {
   }
 
   Future<void> _setCharacterWeight(String id, double weight) async {
-    await (_db.update(_db.characters)..where((t) => t.id.equals(id)))
-        .write(CharactersCompanion(weight: Value(weight), updatedAt: Value(_now())));
-    await _db.into(_db.characterWeightVersions).insert(
+    await (_db.update(_db.characters)..where((t) => t.id.equals(id))).write(
+      CharactersCompanion(weight: Value(weight), updatedAt: Value(_now())),
+    );
+    await _db
+        .into(_db.characterWeightVersions)
+        .insert(
           CharacterWeightVersionsCompanion.insert(
             characterId: id,
             effectiveFrom: _today(),
@@ -190,49 +201,58 @@ class HierarchyRepository {
         );
   }
 
-  Future<void> updateCharacter(String id,
-          {required String name,
-          required String description,
-          required String icon,
-          required int color}) =>
-      (_db.update(_db.characters)..where((t) => t.id.equals(id))).write(
-        CharactersCompanion(
-          name: Value(name),
-          description: Value(description),
-          icon: Value(icon),
-          color: Value(color),
-          updatedAt: Value(_now()),
-        ),
-      );
+  Future<void> updateCharacter(
+    String id, {
+    required String name,
+    required String description,
+    required String icon,
+    required int color,
+  }) => (_db.update(_db.characters)..where((t) => t.id.equals(id))).write(
+    CharactersCompanion(
+      name: Value(name),
+      description: Value(description),
+      icon: Value(icon),
+      color: Value(color),
+      updatedAt: Value(_now()),
+    ),
+  );
 
   // Attributes
 
-  Future<String> createAttribute(String characterId,
-          {required String name, required String icon, required int color}) =>
-      _db.transaction(() async {
-        final row = await _db.into(_db.attributes).insertReturning(
-              AttributesCompanion.insert(
-                characterId: characterId,
-                name: name,
-                weight: 0,
-                icon: icon,
-                color: color,
-              ),
-            );
-        await _splitEqually(characterId);
-        return row.id;
-      });
+  Future<String> createAttribute(
+    String characterId, {
+    required String name,
+    required String icon,
+    required int color,
+  }) => _db.transaction(() async {
+    final row = await _db
+        .into(_db.attributes)
+        .insertReturning(
+          AttributesCompanion.insert(
+            characterId: characterId,
+            name: name,
+            weight: 0,
+            icon: icon,
+            color: color,
+          ),
+        );
+    await _splitEqually(characterId);
+    return row.id;
+  });
 
-  Future<void> updateAttribute(String id,
-          {required String name, required String icon, required int color}) =>
-      (_db.update(_db.attributes)..where((t) => t.id.equals(id))).write(
-        AttributesCompanion(
-          name: Value(name),
-          icon: Value(icon),
-          color: Value(color),
-          updatedAt: Value(_now()),
-        ),
-      );
+  Future<void> updateAttribute(
+    String id, {
+    required String name,
+    required String icon,
+    required int color,
+  }) => (_db.update(_db.attributes)..where((t) => t.id.equals(id))).write(
+    AttributesCompanion(
+      name: Value(name),
+      icon: Value(icon),
+      color: Value(color),
+      updatedAt: Value(_now()),
+    ),
+  );
 
   /// [weights] maps attribute id to percentage.
   Future<void> saveWeights(Map<String, double> weights) {
@@ -247,10 +267,13 @@ class HierarchyRepository {
   }
 
   Future<void> _splitEqually(String characterId) async {
-    final rows = await (_db.select(_db.attributes)
-          ..where((t) => t.characterId.equals(characterId) & t.deletedAt.isNull())
-          ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
-        .get();
+    final rows =
+        await (_db.select(_db.attributes)
+              ..where(
+                (t) => t.characterId.equals(characterId) & t.deletedAt.isNull(),
+              )
+              ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
+            .get();
     final parts = equalSplit(rows.length);
     for (var i = 0; i < rows.length; i++) {
       await _setWeight(rows[i].id, parts[i]);
@@ -259,9 +282,14 @@ class HierarchyRepository {
 
   /// Stores the weight and a dated history entry, one per day.
   Future<void> _setWeight(String attributeId, double weight) async {
-    await (_db.update(_db.attributes)..where((t) => t.id.equals(attributeId)))
-        .write(AttributesCompanion(weight: Value(weight), updatedAt: Value(_now())));
-    await _db.into(_db.attributeWeightVersions).insert(
+    await (_db.update(
+      _db.attributes,
+    )..where((t) => t.id.equals(attributeId))).write(
+      AttributesCompanion(weight: Value(weight), updatedAt: Value(_now())),
+    );
+    await _db
+        .into(_db.attributeWeightVersions)
+        .insert(
           AttributeWeightVersionsCompanion.insert(
             attributeId: attributeId,
             effectiveFrom: _today(),
@@ -282,22 +310,30 @@ class HierarchyRepository {
 
   // Activities
 
-  Future<String> createActivity(String attributeId, {required String name}) async {
-    final row = await _db.into(_db.activities).insertReturning(
+  Future<String> createActivity(
+    String attributeId, {
+    required String name,
+  }) async {
+    final row = await _db
+        .into(_db.activities)
+        .insertReturning(
           ActivitiesCompanion.insert(attributeId: attributeId, name: name),
         );
     return row.id;
   }
 
   Future<void> updateActivity(String id, {required String name}) =>
-      (_db.update(_db.activities)..where((t) => t.id.equals(id)))
-          .write(ActivitiesCompanion(name: Value(name), updatedAt: Value(_now())));
+      (_db.update(_db.activities)..where((t) => t.id.equals(id))).write(
+        ActivitiesCompanion(name: Value(name), updatedAt: Value(_now())),
+      );
 
   // Habits
 
   Future<String> createHabit(String activityId, HabitInput input) =>
       _db.transaction(() async {
-        final row = await _db.into(_db.habits).insertReturning(
+        final row = await _db
+            .into(_db.habits)
+            .insertReturning(
               HabitsCompanion.insert(
                 activityId: activityId,
                 name: input.name,
@@ -330,13 +366,16 @@ class HierarchyRepository {
 
   Future<void> deleteHabit(String id) {
     final now = Value(_now());
-    return (_db.update(_db.habits)..where((t) => t.id.equals(id)))
-        .write(HabitsCompanion(deletedAt: now, updatedAt: now));
+    return (_db.update(_db.habits)..where((t) => t.id.equals(id))).write(
+      HabitsCompanion(deletedAt: now, updatedAt: now),
+    );
   }
 
   /// One schedule history entry per habit per day.
   Future<void> _saveSchedule(String habitId, HabitInput input, String from) =>
-      _db.into(_db.habitVersions).insert(
+      _db
+          .into(_db.habitVersions)
+          .insert(
             HabitVersionsCompanion.insert(
               habitId: habitId,
               effectiveFrom: from,
@@ -353,51 +392,57 @@ class HierarchyRepository {
                 intervalDays: Value(input.interval),
                 updatedAt: Value(_now()),
               ),
-              target: [_db.habitVersions.habitId, _db.habitVersions.effectiveFrom],
+              target: [
+                _db.habitVersions.habitId,
+                _db.habitVersions.effectiveFrom,
+              ],
             ),
           );
 
   // Soft deletes. Completions are kept so that past scores do not change.
 
   Future<void> deleteActivity(String id) => _db.transaction(() async {
-        final now = Value(_now());
-        await (_db.update(_db.habits)
-              ..where((t) => t.activityId.equals(id) & t.deletedAt.isNull()))
-            .write(HabitsCompanion(deletedAt: now, updatedAt: now));
-        await (_db.update(_db.activities)..where((t) => t.id.equals(id)))
-            .write(ActivitiesCompanion(deletedAt: now, updatedAt: now));
-      });
+    final now = Value(_now());
+    await (_db.update(_db.habits)
+          ..where((t) => t.activityId.equals(id) & t.deletedAt.isNull()))
+        .write(HabitsCompanion(deletedAt: now, updatedAt: now));
+    await (_db.update(_db.activities)..where((t) => t.id.equals(id))).write(
+      ActivitiesCompanion(deletedAt: now, updatedAt: now),
+    );
+  });
 
   Future<void> deleteAttribute(String id) => _db.transaction(() async {
-        final attribute = await (_db.select(_db.attributes)
-              ..where((t) => t.id.equals(id)))
-            .getSingle();
-        await _deleteAttributeTree(id);
-        await _splitEqually(attribute.characterId);
-      });
+    final attribute = await (_db.select(
+      _db.attributes,
+    )..where((t) => t.id.equals(id))).getSingle();
+    await _deleteAttributeTree(id);
+    await _splitEqually(attribute.characterId);
+  });
 
   Future<void> deleteCharacter(String id) => _db.transaction(() async {
-        final rows = await (_db.select(_db.attributes)
-              ..where((t) => t.characterId.equals(id) & t.deletedAt.isNull()))
-            .get();
-        for (final a in rows) {
-          await _deleteAttributeTree(a.id);
-        }
-        final now = Value(_now());
-        await (_db.update(_db.characters)..where((t) => t.id.equals(id)))
-            .write(CharactersCompanion(deletedAt: now, updatedAt: now));
-        await _splitCharactersEqually();
-      });
+    final rows = await (_db.select(
+      _db.attributes,
+    )..where((t) => t.characterId.equals(id) & t.deletedAt.isNull())).get();
+    for (final a in rows) {
+      await _deleteAttributeTree(a.id);
+    }
+    final now = Value(_now());
+    await (_db.update(_db.characters)..where((t) => t.id.equals(id))).write(
+      CharactersCompanion(deletedAt: now, updatedAt: now),
+    );
+    await _splitCharactersEqually();
+  });
 
   Future<void> _deleteAttributeTree(String id) async {
-    final rows = await (_db.select(_db.activities)
-          ..where((t) => t.attributeId.equals(id) & t.deletedAt.isNull()))
-        .get();
+    final rows = await (_db.select(
+      _db.activities,
+    )..where((t) => t.attributeId.equals(id) & t.deletedAt.isNull())).get();
     for (final x in rows) {
       await deleteActivity(x.id);
     }
     final now = Value(_now());
-    await (_db.update(_db.attributes)..where((t) => t.id.equals(id)))
-        .write(AttributesCompanion(deletedAt: now, updatedAt: now));
+    await (_db.update(_db.attributes)..where((t) => t.id.equals(id))).write(
+      AttributesCompanion(deletedAt: now, updatedAt: now),
+    );
   }
 }

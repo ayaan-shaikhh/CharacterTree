@@ -8,7 +8,15 @@ import '../hierarchy/workspace.dart';
 import '../providers.dart';
 import '../widgets/progress.dart';
 
-/// Navigation rail, hierarchy inspector and workspace (SHL-1 to SHL-3).
+enum _Page { dashboard, habits, settings }
+
+const _brandGradient = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [AppColors.emerald, Color(0xFF0D9488)],
+);
+
+/// Sidebar, top header and a centred content column.
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key});
 
@@ -17,126 +25,298 @@ class AppShell extends ConsumerStatefulWidget {
 }
 
 class _AppShellState extends ConsumerState<AppShell> {
-  int _page = 1;
-  bool _showInspector = true;
+  _Page _page = _Page.dashboard;
 
-  static const _pages = [
-    ('Home', Icons.home),
-    ('Characters', Icons.account_tree),
-    ('Habits', Icons.checklist),
-    ('Settings', Icons.settings),
-  ];
+  void _open(String? id) {
+    ref.read(selectionProvider.notifier).select(id);
+    setState(() => _page = _Page.dashboard);
+  }
+
+  Future<void> _newCharacter() async {
+    final f = await showNodeDialog(
+      context,
+      title: 'New character',
+      hasDescription: true,
+    );
+    if (f == null) return;
+    final id = await ref
+        .read(hierarchyRepositoryProvider)
+        .createCharacter(
+          name: f.name,
+          description: f.description,
+          icon: f.icon,
+          color: f.color,
+        );
+    if (mounted) _open(id);
+  }
+
+  String _title(List<CharacterNode> tree, String? selected) {
+    if (_page == _Page.habits) return 'Habit Management';
+    if (_page == _Page.settings) return 'Settings';
+    for (final c in tree) {
+      if (c.row.id == selected) return c.row.name;
+      for (final a in c.attributes) {
+        if (a.row.id == selected) return a.row.name;
+        for (final x in a.activities) {
+          if (x.row.id == selected) return x.row.name;
+        }
+      }
+    }
+    return 'Dashboard';
+  }
 
   @override
   Widget build(BuildContext context) {
+    final async = ref.watch(treeProvider);
+    final tree = async.value ?? <CharacterNode>[];
+    final selected = ref.watch(selectionProvider);
+
     return Scaffold(
       body: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          NavigationRail(
-            extended: true,
-            minExtendedWidth: 224,
-            selectedIndex: _page,
-            onDestinationSelected: (i) => setState(() => _page = i),
-            destinations: [
-              for (final (label, icon) in _pages)
-                NavigationRailDestination(
-                    icon: Icon(icon), label: Text(label)),
-            ],
-          ),
-          const VerticalDivider(width: 1),
+          _sidebar(tree, selected),
           Expanded(
-            child: _page == 1
-                ? _characters()
-                : Center(
-                    child: Text('${_pages[_page].$1} arrives in a later step.')),
+            child: Column(
+              children: [
+                _header(_title(tree, selected)),
+                Expanded(
+                  child: switch (_page) {
+                    _Page.dashboard => async.when(
+                      loading: () =>
+                          const Center(child: CircularProgressIndicator()),
+                      error: (e, _) => Center(child: Text('$e')),
+                      data: (data) => Workspace(data),
+                    ),
+                    _ => const Center(child: Text('Arrives in a later step.')),
+                  },
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _characters() {
-    return ref.watch(treeProvider).when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('$e')),
-          data: (tree) => Row(
-            children: [
-              if (_showInspector) ...[
-                SizedBox(width: 272, child: _inspector(tree)),
-                const VerticalDivider(width: 1),
-              ],
-              Expanded(
-                child: Column(
-                  children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: IconButton(
-                        tooltip: 'Show or hide the hierarchy',
-                        icon: const Icon(Icons.view_sidebar),
-                        onPressed: () =>
-                            setState(() => _showInspector = !_showInspector),
-                      ),
-                    ),
-                    Expanded(child: Workspace(tree)),
-                  ],
+  Widget _header(String title) => Container(
+    height: 64,
+    decoration: const BoxDecoration(
+      border: Border(bottom: BorderSide(color: AppColors.line)),
+    ),
+    alignment: Alignment.center,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 1024),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Gap.l),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
                 ),
+              ),
+            ),
+            const Chip(
+              label: Text('Rolling 7 Days', style: TextStyle(fontSize: 12)),
+              backgroundColor: AppColors.line,
+              side: BorderSide.none,
+              shape: StadiumBorder(),
+            ),
+            const SizedBox(width: Gap.s),
+            FilledButton.icon(
+              onPressed: _newCharacter,
+              icon: const Icon(Icons.add, size: 18),
+              label: const Text('New Character'),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _sidebar(List<CharacterNode> tree, String? selected) {
+    final scores = ref.watch(scoresProvider).value ?? const {};
+
+    Widget nav(_Page page, IconData icon, String label) {
+      final active = _page == page;
+      final color = active ? Colors.white : AppColors.muted;
+      return Padding(
+        padding: const EdgeInsets.only(bottom: Gap.xs),
+        child: Material(
+          color: active ? AppColors.ink : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () {
+              ref.read(selectionProvider.notifier).select(null);
+              setState(() => _page = page);
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Row(
+                children: [
+                  Icon(icon, size: 20, color: color),
+                  const SizedBox(width: 12),
+                  Text(
+                    label,
+                    style: TextStyle(color: color, fontWeight: FontWeight.w500),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      width: 256,
+      padding: const EdgeInsets.all(Gap.m),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(right: BorderSide(color: AppColors.line)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  gradient: _brandGradient,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: const Icon(
+                  Icons.auto_awesome,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Character',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  ),
+                  Text(
+                    'Identity Growth',
+                    style: TextStyle(fontSize: 11, color: AppColors.muted),
+                  ),
+                ],
               ),
             ],
           ),
-        );
-  }
-
-  Widget _inspector(List<CharacterNode> tree) {
-    final selected = ref.watch(selectionProvider);
-    final scores = ref.watch(scoresProvider).value ?? const {};
-    void select(String id) => ref.read(selectionProvider.notifier).select(id);
-
-    Widget row(String id, String name, int depth, [Widget? leading]) =>
-        ListTile(
-          key: ValueKey(id),
-          dense: true,
-          selected: (selected ?? 'you') == id,
-          selectedTileColor: AppColors.lavender.withValues(alpha: 0.35),
-          contentPadding: EdgeInsets.only(left: Gap.m + depth * Gap.m),
-          leading: leading,
-          title: Text(name, overflow: TextOverflow.ellipsis),
-          trailing: ScoreRing(score: scores[id], size: 28, showText: false),
-          onTap: () => select(id),
-        );
-
-    return ListView(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(Gap.m),
-          child: FilledButton.icon(
-            icon: const Icon(Icons.add),
-            label: const Text('New character'),
-            onPressed: () async {
-              final f = await showNodeDialog(context,
-                  title: 'New character', hasDescription: true);
-              if (f == null) return;
-              final id = await ref
-                  .read(hierarchyRepositoryProvider)
-                  .createCharacter(
-                      name: f.name,
-                      description: f.description,
-                      icon: f.icon,
-                      color: f.color);
-              if (mounted) select(id);
-            },
+          const SizedBox(height: Gap.l),
+          nav(_Page.dashboard, Icons.home_outlined, 'Dashboard'),
+          nav(_Page.habits, Icons.checklist, 'Habits'),
+          nav(_Page.settings, Icons.settings_outlined, 'Settings'),
+          const SizedBox(height: Gap.l),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'CHARACTERS',
+                  style: TextStyle(
+                    fontSize: 11,
+                    letterSpacing: 0.8,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.faint,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: _newCharacter,
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.emeraldDark,
+                ),
+                child: const Text('+ New'),
+              ),
+            ],
           ),
-        ),
-        row('you', 'You', 0, const Icon(Icons.account_circle)),
-        for (final c in tree) ...[
-          row(c.row.id, c.row.name, 1,
-              Icon(nodeIcons[c.row.icon], color: Color(c.row.color))),
-          for (final a in c.attributes) ...[
-            row(a.row.id, a.row.name, 2,
-                Icon(nodeIcons[a.row.icon], color: Color(a.row.color))),
-            for (final x in a.activities) row(x.row.id, x.row.name, 3),
-          ],
+          Expanded(
+            child: ListView(
+              children: [
+                for (final c in tree)
+                  Material(
+                    color: selected == c.row.id
+                        ? AppColors.soft
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(12),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () => _open(c.row.id),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 4,
+                              backgroundColor: Color(c.row.color),
+                            ),
+                            const SizedBox(width: Gap.s),
+                            Expanded(
+                              child: Text(
+                                c.row.name,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 13),
+                              ),
+                            ),
+                            Text(
+                              formatPercent(scores[c.row.id]),
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: Color(c.row.color),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.soft,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.line),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '●  Offline-First Local Storage',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.emeraldDark,
+                  ),
+                ),
+                SizedBox(height: Gap.xs),
+                Text(
+                  '"Small habits build attributes. Attributes build character."',
+                  style: TextStyle(fontSize: 11, color: AppColors.muted),
+                ),
+              ],
+            ),
+          ),
         ],
-      ],
+      ),
     );
   }
 }

@@ -24,8 +24,7 @@ class _HabitDialog extends StatefulWidget {
 class _HabitDialogState extends State<_HabitDialog> {
   late final _row = widget.habit?.row;
   late final _name = TextEditingController(text: _row?.name);
-  late final _every =
-      TextEditingController(text: '${_row?.intervalDays ?? 3}');
+  late final _every = TextEditingController(text: '${_row?.intervalDays ?? 3}');
   late FrequencyType _type = _row?.frequencyType ?? FrequencyType.daily;
   late int _times = _row?.frequencyType == FrequencyType.multiplePerWeek
       ? _row!.targetCount
@@ -53,10 +52,10 @@ class _HabitDialogState extends State<_HabitDialog> {
       _scheduleError = !custom
           ? null
           : _byInterval
-              ? (every == null || every < 1 || every > 365
-                  ? 'Enter a number from 1 to 365'
-                  : null)
-              : (_days.isEmpty ? 'Choose at least one day' : null);
+          ? (every == null || every < 1 || every > 365
+                ? 'Enter a number from 1 to 365'
+                : null)
+          : (_days.isEmpty ? 'Choose at least one day' : null);
     });
     if (_nameError != null || _scheduleError != null) return;
     Navigator.pop(
@@ -97,8 +96,10 @@ class _HabitDialogState extends State<_HabitDialog> {
               TextField(
                 controller: _name,
                 autofocus: true,
-                decoration:
-                    InputDecoration(labelText: 'Name', errorText: _nameError),
+                decoration: InputDecoration(
+                  labelText: 'Name',
+                  errorText: _nameError,
+                ),
                 onSubmitted: (_) => _save(),
               ),
               const SizedBox(height: Gap.m),
@@ -122,14 +123,16 @@ class _HabitDialogState extends State<_HabitDialog> {
                 Row(
                   children: [
                     IconButton(
-                      onPressed:
-                          _times > 1 ? () => setState(() => _times--) : null,
+                      onPressed: _times > 1
+                          ? () => setState(() => _times--)
+                          : null,
                       icon: const Icon(Icons.remove),
                     ),
                     Text('$_times per week'),
                     IconButton(
-                      onPressed:
-                          _times < 7 ? () => setState(() => _times++) : null,
+                      onPressed: _times < 7
+                          ? () => setState(() => _times++)
+                          : null,
                       icon: const Icon(Icons.add),
                     ),
                   ],
@@ -156,14 +159,18 @@ class _HabitDialogState extends State<_HabitDialog> {
                           label: Text(weekdayNames[d - 1]),
                           selected: _days.contains(d),
                           onSelected: (on) => setState(
-                              () => on ? _days.add(d) : _days.remove(d)),
+                            () => on ? _days.add(d) : _days.remove(d),
+                          ),
                         ),
                     ],
                   ),
                 if (_scheduleError != null)
-                  Text(_scheduleError!,
-                      style: TextStyle(
-                          color: Theme.of(context).colorScheme.error)),
+                  Text(
+                    _scheduleError!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
               ],
               const SizedBox(height: Gap.m),
               if (_row == null)
@@ -180,7 +187,9 @@ class _HabitDialogState extends State<_HabitDialog> {
       ),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
         FilledButton(onPressed: _save, child: const Text('Save')),
       ],
     );

@@ -10,7 +10,9 @@ class CompletionRepository {
   /// Adds a completion, restoring a soft-deleted row if one exists (RDY-5).
   Future<void> add(String habitId, String date) {
     final now = DateTime.now().toUtc();
-    return _db.into(_db.habitCompletions).insert(
+    return _db
+        .into(_db.habitCompletions)
+        .insert(
           HabitCompletionsCompanion.insert(
             habitId: habitId,
             completionDate: date,
@@ -22,15 +24,24 @@ class CompletionRepository {
               completedAt: Value(now),
               updatedAt: Value(now),
             ),
-            target: [_db.habitCompletions.habitId, _db.habitCompletions.completionDate],
+            target: [
+              _db.habitCompletions.habitId,
+              _db.habitCompletions.completionDate,
+            ],
           ),
         );
   }
 
   Future<void> remove(String habitId, String date) {
     final now = DateTime.now().toUtc();
-    return (_db.update(_db.habitCompletions)
-          ..where((c) => c.habitId.equals(habitId) & c.completionDate.equals(date)))
-        .write(HabitCompletionsCompanion(deletedAt: Value(now), updatedAt: Value(now)));
+    return (_db.update(_db.habitCompletions)..where(
+          (c) => c.habitId.equals(habitId) & c.completionDate.equals(date),
+        ))
+        .write(
+          HabitCompletionsCompanion(
+            deletedAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
   }
 }

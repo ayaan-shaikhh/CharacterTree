@@ -61,7 +61,9 @@ class _HistoryDialog extends ConsumerWidget {
       ),
       actions: [
         FilledButton(
-            onPressed: () => Navigator.pop(context), child: const Text('Close')),
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Close'),
+        ),
       ],
     );
   }

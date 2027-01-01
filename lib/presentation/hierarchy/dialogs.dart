@@ -15,12 +15,11 @@ const nodeIcons = <String, IconData>{
 };
 
 const nodeColors = <Color>[
+  AppColors.emerald,
   AppColors.indigo,
-  AppColors.gold,
-  Color(0xFF0F766E),
-  Color(0xFFBE123C),
-  Color(0xFF7C3AED),
-  Color(0xFF0369A1),
+  AppColors.amber,
+  AppColors.rose,
+  AppColors.sky,
 ];
 
 typedef NodeForm = ({String name, String description, String icon, int color});
@@ -31,14 +30,18 @@ Future<NodeForm?> showNodeDialog(
   NodeForm? initial,
   bool hasDescription = false,
   bool hasStyle = true,
-}) =>
-    showDialog<NodeForm>(
-      context: context,
-      builder: (_) => _NodeDialog(title, initial, hasDescription, hasStyle),
-    );
+}) => showDialog<NodeForm>(
+  context: context,
+  builder: (_) => _NodeDialog(title, initial, hasDescription, hasStyle),
+);
 
 class _NodeDialog extends StatefulWidget {
-  const _NodeDialog(this.title, this.initial, this.hasDescription, this.hasStyle);
+  const _NodeDialog(
+    this.title,
+    this.initial,
+    this.hasDescription,
+    this.hasStyle,
+  );
   final String title;
   final NodeForm? initial;
   final bool hasDescription, hasStyle;
@@ -49,8 +52,9 @@ class _NodeDialog extends StatefulWidget {
 
 class _NodeDialogState extends State<_NodeDialog> {
   late final _name = TextEditingController(text: widget.initial?.name);
-  late final _description =
-      TextEditingController(text: widget.initial?.description);
+  late final _description = TextEditingController(
+    text: widget.initial?.description,
+  );
   late String _icon = widget.initial?.icon ?? 'person';
   late int _color = widget.initial?.color ?? nodeColors.first.toARGB32();
   String? _error;
@@ -106,8 +110,7 @@ class _NodeDialogState extends State<_NodeDialog> {
                     IconButton(
                       isSelected: _icon == e.key,
                       style: IconButton.styleFrom(
-                        backgroundColor:
-                            _icon == e.key ? AppColors.lavender : null,
+                        backgroundColor: _icon == e.key ? AppColors.line : null,
                       ),
                       onPressed: () => setState(() => _icon = e.key),
                       icon: Icon(e.value),
@@ -136,7 +139,9 @@ class _NodeDialogState extends State<_NodeDialog> {
       ),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
         FilledButton(onPressed: _save, child: const Text('Save')),
       ],
     );
@@ -151,11 +156,13 @@ Future<bool> confirmDelete(BuildContext context, String name) async =>
         content: const Text('Everything inside it will be deleted too.'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Delete')),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
         ],
       ),
     ) ??
@@ -164,11 +171,13 @@ Future<bool> confirmDelete(BuildContext context, String name) async =>
 typedef WeightItem = ({String id, String name, double weight});
 
 Future<Map<String, double>?> showWeightsDialog(
-        BuildContext context, String title, List<WeightItem> items) =>
-    showDialog<Map<String, double>>(
-      context: context,
-      builder: (_) => _WeightsDialog(title, items),
-    );
+  BuildContext context,
+  String title,
+  List<WeightItem> items,
+) => showDialog<Map<String, double>>(
+  context: context,
+  builder: (_) => _WeightsDialog(title, items),
+);
 
 class _WeightsDialog extends StatefulWidget {
   const _WeightsDialog(this.title, this.items);
@@ -183,9 +192,8 @@ class _WeightsDialogState extends State<_WeightsDialog> {
   late final _fields = {
     for (final a in widget.items)
       a.id: TextEditingController(
-          text: a.weight
-              .toStringAsFixed(2)
-              .replaceFirst(RegExp(r'\.?0+$'), '')),
+        text: a.weight.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), ''),
+      ),
   };
 
   @override
@@ -203,8 +211,9 @@ class _WeightsDialogState extends State<_WeightsDialog> {
         e.key: double.tryParse(e.value.text.trim()) ?? -1,
     };
     // At most 2 decimals and no negatives.
-    final valid = values.values
-        .every((v) => v >= 0 && (v * 100 - (v * 100).round()).abs() < 1e-6);
+    final valid = values.values.every(
+      (v) => v >= 0 && (v * 100 - (v * 100).round()).abs() < 1e-6,
+    );
     final ok = valid && totals100(values.values);
     final total = values.values.where((v) => v >= 0).fold(0.0, (a, b) => a + b);
 
@@ -219,21 +228,27 @@ class _WeightsDialogState extends State<_WeightsDialog> {
               for (final a in widget.items)
                 TextField(
                   controller: _fields[a.id],
-                  decoration:
-                      InputDecoration(labelText: a.name, suffixText: '%'),
+                  decoration: InputDecoration(
+                    labelText: a.name,
+                    suffixText: '%',
+                  ),
                   onChanged: (_) => setState(() {}),
                 ),
               const SizedBox(height: Gap.m),
-              Text(ok
-                  ? 'Total: 100%'
-                  : 'Total: ${total.toStringAsFixed(2)}%. It must be exactly 100%.'),
+              Text(
+                ok
+                    ? 'Total: 100%'
+                    : 'Total: ${total.toStringAsFixed(2)}%. It must be exactly 100%.',
+              ),
             ],
           ),
         ),
       ),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
         FilledButton(
           onPressed: ok ? () => Navigator.pop(context, values) : null,
           child: const Text('Save'),

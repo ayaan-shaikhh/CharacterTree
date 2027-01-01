@@ -4,8 +4,9 @@ import '../db/app_database.dart';
 DateTime _date(DateTime d) => day(d.year, d.month, d.day);
 DateTime _parse(String key) => _date(DateTime.parse(key));
 DateTime? _deleted(DateTime? at) => at == null ? null : _date(at.toLocal());
-Set<int> _weekdays(String? text) =>
-    {for (final d in text?.split(',') ?? <String>[]) int.parse(d)};
+Set<int> _weekdays(String? text) => {
+  for (final d in text?.split(',') ?? <String>[]) int.parse(d),
+};
 
 /// Turns database rows into score engine input. Deleted items are included,
 /// so that they still count on the days before they were deleted.
@@ -14,16 +15,19 @@ class ScoreRepository {
   final AppDatabase _db;
 
   Stream<Map<String, double?>> watchScores() => _db
-      .customSelect('SELECT 1', readsFrom: {
-        _db.characters,
-        _db.attributes,
-        _db.activities,
-        _db.habits,
-        _db.habitCompletions,
-        _db.habitVersions,
-        _db.attributeWeightVersions,
-        _db.characterWeightVersions,
-      })
+      .customSelect(
+        'SELECT 1',
+        readsFrom: {
+          _db.characters,
+          _db.attributes,
+          _db.activities,
+          _db.habits,
+          _db.habitCompletions,
+          _db.habitVersions,
+          _db.attributeWeightVersions,
+          _db.characterWeightVersions,
+        },
+      )
       .watch()
       .asyncMap((_) => load(DateTime.now()));
 
@@ -34,9 +38,9 @@ class ScoreRepository {
     final attributes = await _db.select(_db.attributes).get();
     final activities = await _db.select(_db.activities).get();
     final habits = await _db.select(_db.habits).get();
-    final completions = await (_db.select(_db.habitCompletions)
-          ..where((t) => t.deletedAt.isNull()))
-        .get();
+    final completions = await (_db.select(
+      _db.habitCompletions,
+    )..where((t) => t.deletedAt.isNull())).get();
     final schedules = await _db.select(_db.habitVersions).get();
     final weights = await _db.select(_db.attributeWeightVersions).get();
 
@@ -45,8 +49,9 @@ class ScoreRepository {
       (done[c.habitId] ??= {}).add(_parse(c.completionDate));
     }
 
-    final characterWeights =
-        await _db.select(_db.characterWeightVersions).get();
+    final characterWeights = await _db
+        .select(_db.characterWeightVersions)
+        .get();
     final everyone = <CharacterData>[];
     final scores = <String, double?>{};
 
@@ -82,9 +87,12 @@ class ScoreRepository {
     }
 
     ActivityData activity(ActivityRow x) {
-      final data = ActivityData(weight: x.weight, habits: [
-        for (final h in habits.where((h) => h.activityId == x.id)) habit(h),
-      ]);
+      final data = ActivityData(
+        weight: x.weight,
+        habits: [
+          for (final h in habits.where((h) => h.activityId == x.id)) habit(h),
+        ],
+      );
       scores[x.id] = activityScore(data, span);
       return data;
     }
