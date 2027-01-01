@@ -4,8 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/repositories/hierarchy_repository.dart';
 import '../../domain/dates.dart';
+import '../../domain/due.dart';
 import '../habits/habit_tile.dart';
 import '../providers.dart';
+import '../widgets/date_range.dart';
+import '../widgets/trend_chart.dart';
 import '../widgets/cards.dart';
 import '../widgets/progress.dart';
 import 'dialogs.dart';
@@ -33,9 +36,19 @@ class Dashboard extends ConsumerWidget {
                   path: '${c.row.name} • ${a.row.name} • ${x.row.name}',
                 ),
     ];
-    final pending = habits
-        .where((e) => !e.habit.completions.contains(today))
-        .toList();
+    final pending = habits.where((e) {
+      final row = e.habit.row;
+      return !e.habit.completions.contains(today) &&
+          isDue(
+            now: DateTime.now(),
+            type: row.frequencyType,
+            targetCount: row.targetCount,
+            startDate: row.startDate,
+            weekdays: row.weekdays,
+            intervalDays: row.intervalDays,
+            completions: e.habit.completions,
+          );
+    }).toList();
     final completed = habits
         .where((e) => e.habit.completions.contains(today))
         .toList();
@@ -85,12 +98,12 @@ class Dashboard extends ConsumerWidget {
                         children: [
                           const Text('You · overall', style: mutedStyle),
                           Text(
-                            '${completed.length} / ${habits.length} habits today',
+                            '${completed.length} / ${completed.length + pending.length} habits today',
                             style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
-                          const Text(
-                            'Rolling 7 Days',
-                            style: TextStyle(
+                          Text(
+                            rangeLabel(ref.watch(dateRangeProvider)),
+                            style: const TextStyle(
                               fontSize: 11,
                               color: AppColors.emeraldDark,
                             ),
@@ -104,6 +117,8 @@ class Dashboard extends ConsumerWidget {
             ),
           ],
         ),
+        const SizedBox(height: Gap.l),
+        const TrendChart(id: 'you', color: AppColors.emerald),
         const SizedBox(height: Gap.xl),
         Row(
           children: [

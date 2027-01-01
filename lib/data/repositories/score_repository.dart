@@ -14,44 +14,53 @@ class ScoreRepository {
   ScoreRepository(this._db);
   final AppDatabase _db;
 
-  Stream<Map<String, double?>> watchScores() => _db
-      .customSelect(
-        'SELECT 1',
-        readsFrom: {
-          _db.characters,
-          _db.attributes,
-          _db.activities,
-          _db.habits,
-          _db.habitCompletions,
-          _db.habitVersions,
-          _db.attributeWeightVersions,
-          _db.characterWeightVersions,
-        },
-      )
-      .watch()
-      .asyncMap((_) => load(DateTime.now()));
+  Stream<void> _changes() => _db.customSelect('SELECT 1', readsFrom: {
+        _db.characters,
+        _db.attributes,
+        _db.activities,
+        _db.habits,
+        _db.habitCompletions,
+        _db.habitVersions,
+        _db.attributeWeightVersions,
+        _db.characterWeightVersions,
+      }).watch();
 
-  /// Last-7-day scores keyed by habit, activity, attribute and character id.
-  Future<Map<String, double?>> load(DateTime now) async {
-    final span = DateSpan.last7(_date(now));
+  /// Scores for [span], or the last 7 days when it is null.
+  Stream<Map<String, double?>> watchScores([DateSpan? span]) =>
+      _changes().asyncMap((_) => load(DateTime.now(), span: span));
+
+  /// For each date in the range, the scores of the 7 days ending on it (ENG-5).
+  Stream<List<(DateTime, Map<String, double?>)>> watchTrend([DateSpan? span]) =>
+      _changes().asyncMap((_) async {
+        final compute = await _read();
+        final range = span ?? DateSpan.last7(_date(DateTime.now()));
+        return [for (final d in range.days) (d, compute(DateSpan.last7(d)))];
+      });
+
+  /// Scores keyed by habit, activity, attribute, character id and 'you'.
+  Future<Map<String, double?>> load(DateTime now, {DateSpan? span}) async =>
+      (await _read())(span ?? DateSpan.last7(_date(now)));
+
+  /// Reads the rows once and returns a calculator for any range.
+  Future<Map<String, double?> Function(DateSpan)> _read() async {
     final characters = await _db.select(_db.characters).get();
     final attributes = await _db.select(_db.attributes).get();
     final activities = await _db.select(_db.activities).get();
     final habits = await _db.select(_db.habits).get();
-    final completions = await (_db.select(
-      _db.habitCompletions,
-    )..where((t) => t.deletedAt.isNull())).get();
+    final completions = await (_db.select(_db.habitCompletions)
+          ..where((t) => t.deletedAt.isNull()))
+        .get();
     final schedules = await _db.select(_db.habitVersions).get();
     final weights = await _db.select(_db.attributeWeightVersions).get();
+    final characterWeights =
+        await _db.select(_db.characterWeightVersions).get();
 
     final done = <String, Set<DateTime>>{};
     for (final c in completions) {
       (done[c.habitId] ??= {}).add(_parse(c.completionDate));
     }
 
-    final characterWeights = await _db
-        .select(_db.characterWeightVersions)
-        .get();
+    return (DateSpan span) {
     final everyone = <CharacterData>[];
     final scores = <String, double?>{};
 
@@ -133,5 +142,6 @@ class ScoreRepository {
     }
     scores['you'] = youScore(everyone, span);
     return scores;
+    };
   }
 }

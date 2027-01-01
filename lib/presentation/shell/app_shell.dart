@@ -6,6 +6,7 @@ import '../../data/repositories/hierarchy_repository.dart';
 import '../hierarchy/dialogs.dart';
 import '../hierarchy/workspace.dart';
 import '../providers.dart';
+import '../widgets/date_range.dart';
 import '../widgets/progress.dart';
 
 enum _Page { dashboard, habits, settings }
@@ -121,12 +122,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                 ),
               ),
             ),
-            const Chip(
-              label: Text('Rolling 7 Days', style: TextStyle(fontSize: 12)),
-              backgroundColor: AppColors.line,
-              side: BorderSide.none,
-              shape: StadiumBorder(),
-            ),
+            const DateRangeButton(),
             const SizedBox(width: Gap.s),
             FilledButton.icon(
               onPressed: _newCharacter,

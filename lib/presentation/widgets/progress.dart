@@ -20,7 +20,7 @@ class ScoreRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Tooltip(
-    message: 'Last 7 days: ${formatPercent(score)}',
+    message: 'Score: ${formatPercent(score)}',
     child: SizedBox.square(
       dimension: size,
       child: TweenAnimationBuilder<double>(

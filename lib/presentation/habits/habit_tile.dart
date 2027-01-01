@@ -7,6 +7,7 @@ import '../../domain/frequency_type.dart';
 import '../../core/theme/app_theme.dart';
 import '../providers.dart';
 import '../widgets/cards.dart';
+import '../widgets/date_range.dart';
 import '../widgets/progress.dart';
 import 'habit_dialog.dart';
 import 'history_dialog.dart';
@@ -74,10 +75,12 @@ class HabitTile extends ConsumerWidget {
     final today = dateKey(now);
     final done = habit.completions.contains(today);
     final started = habit.row.startDate.compareTo(today) <= 0;
-    final recent = editableDates(
-      now,
-      habit.row.startDate,
-    ).where(habit.completions.contains).length;
+    final range = ref.watch(dateRangeProvider);
+    final span = effectiveSpan(range);
+    final from = dateKey(span.from), to = dateKey(span.to);
+    final recent = habit.completions
+        .where((d) => d.compareTo(from) >= 0 && d.compareTo(to) <= 0)
+        .length;
     final score = ref.watch(scoresProvider).value?[habit.row.id];
     final repo = ref.read(hierarchyRepositoryProvider);
 
@@ -102,7 +105,7 @@ class HabitTile extends ConsumerWidget {
                       ],
                     ),
                     Text(
-                      '$recent done in the last 7 days • Score: ${formatPercent(score)}',
+                      '$recent done · ${rangeLabel(range)} • Score: ${formatPercent(score)}',
                       style: mutedStyle,
                     ),
                   ],

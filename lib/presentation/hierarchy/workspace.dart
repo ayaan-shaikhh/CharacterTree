@@ -9,6 +9,7 @@ import '../habits/habit_tile.dart';
 import '../providers.dart';
 import '../widgets/cards.dart';
 import '../widgets/progress.dart';
+import '../widgets/trend_chart.dart';
 import 'dashboard.dart';
 import 'dialogs.dart';
 
@@ -42,6 +43,7 @@ class Workspace extends ConsumerWidget {
     final repo = ref.read(hierarchyRepositoryProvider);
     return _Page(
       ref: ref,
+      id: c.row.id,
       crumbs: const [],
       badge: 'Character Identity',
       accent: Color(c.row.color),
@@ -162,6 +164,7 @@ class Workspace extends ConsumerWidget {
     final repo = ref.read(hierarchyRepositoryProvider);
     return _Page(
       ref: ref,
+      id: a.row.id,
       crumbs: [(c.row.id, c.row.name)],
       badge: 'Attribute',
       accent: Color(c.row.color),
@@ -297,6 +300,7 @@ class Workspace extends ConsumerWidget {
     final repo = ref.read(hierarchyRepositoryProvider);
     return _Page(
       ref: ref,
+      id: x.row.id,
       crumbs: [(c.row.id, c.row.name), (a.row.id, a.row.name)],
       badge: 'Activity',
       accent: Color(c.row.color),
@@ -350,6 +354,7 @@ class Workspace extends ConsumerWidget {
 class _Page extends StatelessWidget {
   const _Page({
     required this.ref,
+    required this.id,
     required this.crumbs,
     required this.badge,
     required this.accent,
@@ -366,7 +371,7 @@ class _Page extends StatelessWidget {
 
   final WidgetRef ref;
   final List<(String id, String name)> crumbs;
-  final String badge, title, subtitle;
+  final String id, badge, title, subtitle;
   final Color accent;
   final double? score;
   final String? icon;
@@ -449,6 +454,8 @@ class _Page extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(height: Gap.m),
+        TrendChart(id: id, color: accent),
         const SizedBox(height: Gap.l),
         ...children,
       ],
