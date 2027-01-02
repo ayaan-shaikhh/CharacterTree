@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../../domain/weights.dart';
 
 const nodeIcons = <String, IconData>{
   'person': Icons.person,
@@ -96,6 +95,7 @@ class _NodeDialogState extends State<_NodeDialog> {
               decoration: InputDecoration(labelText: 'Name', errorText: _error),
               onSubmitted: (_) => _save(),
             ),
+            if (widget.hasDescription) const SizedBox(height: Gap.m),
             if (widget.hasDescription)
               TextField(
                 controller: _description,
@@ -167,93 +167,3 @@ Future<bool> confirmDelete(BuildContext context, String name) async =>
       ),
     ) ??
     false;
-
-typedef WeightItem = ({String id, String name, double weight});
-
-Future<Map<String, double>?> showWeightsDialog(
-  BuildContext context,
-  String title,
-  List<WeightItem> items,
-) => showDialog<Map<String, double>>(
-  context: context,
-  builder: (_) => _WeightsDialog(title, items),
-);
-
-class _WeightsDialog extends StatefulWidget {
-  const _WeightsDialog(this.title, this.items);
-  final String title;
-  final List<WeightItem> items;
-
-  @override
-  State<_WeightsDialog> createState() => _WeightsDialogState();
-}
-
-class _WeightsDialogState extends State<_WeightsDialog> {
-  late final _fields = {
-    for (final a in widget.items)
-      a.id: TextEditingController(
-        text: a.weight.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), ''),
-      ),
-  };
-
-  @override
-  void dispose() {
-    for (final c in _fields.values) {
-      c.dispose();
-    }
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final values = {
-      for (final e in _fields.entries)
-        e.key: double.tryParse(e.value.text.trim()) ?? -1,
-    };
-    // At most 2 decimals and no negatives.
-    final valid = values.values.every(
-      (v) => v >= 0 && (v * 100 - (v * 100).round()).abs() < 1e-6,
-    );
-    final ok = valid && totals100(values.values);
-    final total = values.values.where((v) => v >= 0).fold(0.0, (a, b) => a + b);
-
-    return AlertDialog(
-      title: Text(widget.title),
-      content: SizedBox(
-        width: 360,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final a in widget.items)
-                TextField(
-                  controller: _fields[a.id],
-                  decoration: InputDecoration(
-                    labelText: a.name,
-                    suffixText: '%',
-                  ),
-                  onChanged: (_) => setState(() {}),
-                ),
-              const SizedBox(height: Gap.m),
-              Text(
-                ok
-                    ? 'Total: 100%'
-                    : 'Total: ${total.toStringAsFixed(2)}%. It must be exactly 100%.',
-              ),
-            ],
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: ok ? () => Navigator.pop(context, values) : null,
-          child: const Text('Save'),
-        ),
-      ],
-    );
-  }
-}

@@ -220,7 +220,7 @@ class _HabitsPageState extends ConsumerState<HabitsPage> {
                 Text(formatPercent(scores[h.row.id]),
                     style:
                         TextStyle(fontWeight: FontWeight.w700, color: color)),
-                Text('$count of $target', style: mutedStyle),
+                Text('$count of ${target == 0 ? count : target}', style: mutedStyle),
               ],
             ),
             const SizedBox(width: Gap.s),

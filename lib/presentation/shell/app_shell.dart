@@ -8,6 +8,7 @@ import '../hierarchy/dialogs.dart';
 import '../habits/habits_page.dart';
 import '../hierarchy/workspace.dart';
 import '../providers.dart';
+import '../settings/settings_page.dart';
 import '../widgets/date_range.dart';
 import '../widgets/progress.dart';
 
@@ -110,7 +111,10 @@ class _AppShellState extends ConsumerState<AppShell> {
       body: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _sidebar(tree, selected),
+          // Icons only on narrower windows.
+          MediaQuery.sizeOf(context).width < 1200
+              ? _rail(tree, selected)
+              : _sidebar(tree, selected),
           Expanded(
             child: Column(
               children: [
@@ -129,7 +133,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                       error: (e, _) => Center(child: Text('$e')),
                       data: (data) => HabitsPage(data),
                     ),
-                    _ => const Center(child: Text('Arrives in a later step.')),
+                    _Page.settings => const SettingsPage(),
                   },
                 ),
               ],
@@ -168,6 +172,54 @@ class _AppShellState extends ConsumerState<AppShell> {
       ),
     ),
   );
+
+  Widget _rail(List<CharacterNode> tree, String? selected) {
+    Widget nav(_Page page, IconData icon, String label) => IconButton(
+          tooltip: label,
+          isSelected: _page == page,
+          style: IconButton.styleFrom(
+            backgroundColor: _page == page ? AppColors.ink : null,
+            foregroundColor: _page == page ? Colors.white : AppColors.muted,
+          ),
+          onPressed: () {
+            ref.read(selectionProvider.notifier).select(null);
+            setState(() => _page = page);
+          },
+          icon: Icon(icon),
+        );
+
+    return Container(
+      width: 72,
+      padding: const EdgeInsets.symmetric(vertical: Gap.m),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(right: BorderSide(color: AppColors.line)),
+      ),
+      child: Column(
+        children: [
+          nav(_Page.dashboard, Icons.home_outlined, 'Dashboard'),
+          nav(_Page.habits, Icons.checklist, 'Habits'),
+          nav(_Page.settings, Icons.settings_outlined, 'Settings'),
+          const Divider(height: Gap.l),
+          Expanded(
+            child: ListView(
+              children: [
+                for (final c in tree)
+                  IconButton(
+                    tooltip: c.row.name,
+                    style: IconButton.styleFrom(
+                        backgroundColor:
+                            selected == c.row.id ? AppColors.soft : null),
+                    onPressed: () => _open(c.row.id),
+                    icon: Icon(nodeIcons[c.row.icon], color: Color(c.row.color)),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _sidebar(List<CharacterNode> tree, String? selected) {
     final scores = ref.watch(scoresProvider).value ?? const {};

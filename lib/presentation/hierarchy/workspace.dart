@@ -79,21 +79,7 @@ class Workspace extends ConsumerWidget {
         }
       },
       actions: [
-        if (c.attributes.isNotEmpty)
-          OutlinedButton(
-            onPressed: () async {
-              final weights = await showWeightsDialog(
-                context,
-                'Attribute weights',
-                [
-                  for (final a in c.attributes)
-                    (id: a.row.id, name: a.row.name, weight: a.row.weight),
-                ],
-              );
-              if (weights != null) await repo.saveWeights(weights);
-            },
-            child: const Text('Edit weights'),
-          ),
+        
         FilledButton(
           onPressed: () async {
             final f = await showNodeDialog(context, title: 'New attribute');
@@ -137,7 +123,7 @@ class Workspace extends ConsumerWidget {
                       ],
                     ),
                     Text(
-                      'Weight: ${a.row.weight}% • ${a.activities.length} activities',
+                      '${a.activities.length} activities',
                       style: mutedStyle,
                     ),
                     const SizedBox(height: 12),
@@ -170,7 +156,7 @@ class Workspace extends ConsumerWidget {
       accent: Color(c.row.color),
       score: scores[a.row.id],
       title: a.row.name,
-      subtitle: 'Weight ${a.row.weight}%',
+      subtitle: '',
       icon: a.row.icon,
       color: a.row.color,
       onEdit: () async {

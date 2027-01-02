@@ -43,8 +43,8 @@ void main() {
   test('worked example: Strength and Healthy Person', () {
     final score = activityScore(strength, week)!;
     expect(formatPercent(score), '79.36%');
-    final healthy = weightedAverage([(score, 40), (65, 35), (70, 25)]);
-    expect(formatPercent(healthy), '71.99%');
+    final healthy = weightedAverage([(score, 1), (65, 1), (70, 1)]);
+    expect(formatPercent(healthy), '71.45%');
   });
 
   test('new daily habit ticked on day one scores 100%', () {
@@ -92,7 +92,7 @@ void main() {
     expect(habitScore(h, DateSpan(today, today)), isNull);
   });
 
-  test('weight changes are averaged by days in force', () {
+  test('attributes count equally', () {
     AttributeData attr(List<WeightVersion> w, int done) => AttributeData(
         weights: w,
         activities: [ActivityData(habits: [habit(daily, done: done)])]);

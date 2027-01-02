@@ -133,25 +133,7 @@ class Dashboard extends ConsumerWidget {
         Row(
           children: [
             const Expanded(child: SectionTitle('Your Characters')),
-            if (tree.isNotEmpty)
-              OutlinedButton(
-                onPressed: () async {
-                  final weights = await showWeightsDialog(
-                    context,
-                    'Character weights',
-                    [
-                      for (final c in tree)
-                        (id: c.row.id, name: c.row.name, weight: c.row.weight),
-                    ],
-                  );
-                  if (weights != null) {
-                    await ref
-                        .read(hierarchyRepositoryProvider)
-                        .saveCharacterWeights(weights);
-                  }
-                },
-                child: const Text('Edit weights'),
-              ),
+            
           ],
         ),
         const SizedBox(height: Gap.s),
@@ -243,7 +225,6 @@ class Dashboard extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                       style: mutedStyle,
                     ),
-                    Text('Weight ${c.row.weight}%', style: mutedStyle),
                   ],
                 ),
               ),

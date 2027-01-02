@@ -103,7 +103,8 @@ T _inForce<T>(List<T> items, DateTime Function(T) from, DateTime date) {
 
 double? habitScore(HabitData habit, DateSpan span) {
   final (:done, :target) = habitCount(habit, span);
-  if (target == 0) return null;
+  // Work done before the first target is due still counts.
+  if (target == 0) return done > 0 ? 100 : null;
   return done >= target ? 100 : done * 100 / target;
 }
 
@@ -154,41 +155,14 @@ double? attributeScore(AttributeData attribute, DateSpan span) =>
       attribute.activities.map((a) => (activityScore(a, span), a.weight)),
     );
 
-/// Weight averaged over the days of [span]; it is 0 once deleted.
-double _weightOver(
-  List<WeightVersion> weights,
-  DateTime? deletedOn,
-  DateSpan span,
-) {
-  var sum = 0.0, count = 0;
-  for (final d in span.days) {
-    count++;
-    if (deletedOn != null && !d.isBefore(deletedOn)) continue;
-    sum += _inForce(weights, (w) => w.effectiveFrom, d).weight;
-  }
-  return sum / count;
-}
-
+/// Attributes count equally.
 double? characterScore(CharacterData character, DateSpan span) =>
     weightedAverage(
-      character.attributes.map(
-        (a) => (
-          attributeScore(a, span),
-          _weightOver(a.weights, a.deletedOn, span),
-        ),
-      ),
-    );
+        character.attributes.map((a) => (attributeScore(a, span), 1.0)));
 
-/// Level 0: the overall score across characters.
+/// Level 0: characters count equally.
 double? youScore(Iterable<CharacterData> characters, DateSpan span) =>
-    weightedAverage(
-      characters.map(
-        (c) => (
-          characterScore(c, span),
-          c.weights.isEmpty ? 0.0 : _weightOver(c.weights, c.deletedOn, span),
-        ),
-      ),
-    );
+    weightedAverage(characters.map((c) => (characterScore(c, span), 1.0)));
 
 /// One point per date: the score for the 7 days ending on that date (ENG-5).
 List<(DateTime date, double? score)> trend(
