@@ -327,6 +327,10 @@ class HierarchyRepository {
         ActivitiesCompanion(name: Value(name), updatedAt: Value(_now())),
       );
 
+  /// Runs several changes so that they all succeed or none do.
+  Future<T> transaction<T>(Future<T> Function() action) =>
+      _db.transaction(action);
+
   // Habits
 
   Future<String> createHabit(String activityId, HabitInput input) =>

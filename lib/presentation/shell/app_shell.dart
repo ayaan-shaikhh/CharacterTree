@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/repositories/hierarchy_repository.dart';
+import '../../data/templates.dart';
 import '../hierarchy/dialogs.dart';
 import '../habits/habits_page.dart';
 import '../hierarchy/workspace.dart';
@@ -35,6 +36,38 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 
   Future<void> _newCharacter() async {
+    // -1 means a blank character.
+    final choice = await showDialog<int>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: const Text('New character'),
+        children: [
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, -1),
+            child: const ListTile(
+              leading: Icon(Icons.add),
+              title: Text('Start from scratch'),
+            ),
+          ),
+          for (final (i, t) in characterTemplates.indexed)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, i),
+              child: ListTile(
+                leading: Icon(nodeIcons[t.icon], color: Color(t.color)),
+                title: Text(t.name),
+                subtitle: Text(t.description),
+              ),
+            ),
+        ],
+      ),
+    );
+    if (choice == null || !mounted) return;
+    if (choice >= 0) {
+      final id = await createFromTemplate(
+          ref.read(hierarchyRepositoryProvider), characterTemplates[choice]);
+      if (mounted) _open(id);
+      return;
+    }
     final f = await showNodeDialog(
       context,
       title: 'New character',
