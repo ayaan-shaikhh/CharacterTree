@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/repositories/hierarchy_repository.dart';
 import '../hierarchy/dialogs.dart';
+import '../habits/habits_page.dart';
 import '../hierarchy/workspace.dart';
 import '../providers.dart';
 import '../widgets/date_range.dart';
@@ -89,6 +90,12 @@ class _AppShellState extends ConsumerState<AppShell> {
                       error: (e, _) => Center(child: Text('$e')),
                       data: (data) => Workspace(data),
                     ),
+                    _Page.habits => async.when(
+                      loading: () =>
+                          const Center(child: CircularProgressIndicator()),
+                      error: (e, _) => Center(child: Text('$e')),
+                      data: (data) => HabitsPage(data),
+                    ),
                     _ => const Center(child: Text('Arrives in a later step.')),
                   },
                 ),
@@ -106,31 +113,25 @@ class _AppShellState extends ConsumerState<AppShell> {
       border: Border(bottom: BorderSide(color: AppColors.line)),
     ),
     alignment: Alignment.center,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 1024),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Gap.l),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                title,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Gap.l),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),
-            const DateRangeButton(),
-            const SizedBox(width: Gap.s),
-            FilledButton.icon(
-              onPressed: _newCharacter,
-              icon: const Icon(Icons.add, size: 18),
-              label: const Text('New Character'),
-            ),
-          ],
-        ),
+          ),
+          const DateRangeButton(),
+          const SizedBox(width: Gap.s),
+          FilledButton.icon(
+            onPressed: _newCharacter,
+            icon: const Icon(Icons.add, size: 18),
+            label: const Text('New Character'),
+          ),
+        ],
       ),
     ),
   );

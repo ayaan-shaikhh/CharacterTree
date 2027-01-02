@@ -92,6 +92,9 @@ class ScoreRepository {
               ],
       );
       scores[h.id] = habitScore(data, span);
+      final count = habitCount(data, span);
+      scores['done:${h.id}'] = count.done.toDouble();
+      scores['target:${h.id}'] = count.target.toDouble();
       return data;
     }
 

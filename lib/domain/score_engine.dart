@@ -102,6 +102,13 @@ T _inForce<T>(List<T> items, DateTime Function(T) from, DateTime date) {
 }
 
 double? habitScore(HabitData habit, DateSpan span) {
+  final (:done, :target) = habitCount(habit, span);
+  if (target == 0) return null;
+  return done >= target ? 100 : done * 100 / target;
+}
+
+/// Completions and target of a habit within [span].
+({int done, int target}) habitCount(HabitData habit, DateSpan span) {
   var weeklySum = 0; // sum of the weekly target in force on each day
   var dueDates = 0; // custom schedules
   var done = 0;
@@ -125,9 +132,7 @@ double? habitScore(HabitData habit, DateSpan span) {
     }
     if (habit.completions.contains(d)) done++;
   }
-  final target = weeklySum ~/ 7 + dueDates;
-  if (target == 0) return null;
-  return done >= target ? 100 : done * 100 / target;
+  return (done: done, target: weeklySum ~/ 7 + dueDates);
 }
 
 /// Weighted average that ignores null scores and re-balances the weights.

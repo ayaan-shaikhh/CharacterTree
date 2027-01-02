@@ -118,6 +118,16 @@ class Dashboard extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: Gap.l),
+        CardGrid(
+          columns: 3,
+          children: [
+            _kpi('Done today', '${completed.length} of ${completed.length + pending.length}'),
+            _kpi('Check-ins · ${rangeLabel(ref.watch(dateRangeProvider))}',
+                '${_checkIns()}'),
+            _kpi('Strongest character', _strongest()),
+          ],
+        ),
+        const SizedBox(height: Gap.m),
         const TrendChart(id: 'you', color: AppColors.emerald),
         const SizedBox(height: Gap.xl),
         Row(
@@ -168,6 +178,38 @@ class Dashboard extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  Widget _kpi(String label, String value) => AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: mutedStyle),
+            const SizedBox(height: Gap.xs),
+            Text(value,
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle),
+          ],
+        ),
+      );
+
+  /// Completions of current habits within the selected range.
+  int _checkIns() {
+    var sum = 0.0;
+    for (final e in scores.entries) {
+      if (e.key.startsWith('done:')) sum += e.value ?? 0;
+    }
+    return sum.round();
+  }
+
+  String _strongest() {
+    CharacterNode? best;
+    for (final c in tree) {
+      final score = scores[c.row.id];
+      if (score != null && (best == null || score > scores[best.row.id]!)) {
+        best = c;
+      }
+    }
+    return best?.row.name ?? '—';
   }
 
   Widget _character(WidgetRef ref, CharacterNode c) {
